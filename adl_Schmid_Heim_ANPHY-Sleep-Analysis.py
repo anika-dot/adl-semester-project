@@ -205,26 +205,6 @@ plt.tight_layout()
 plt.show()
 
 # %% 1.4 Sleep macrostructure (group level)
-plt.figure(figsize=(14, 5))
-plt.subplot(1, 2, 1)
-plt.boxplot([info[c] for c in param_cols], tick_labels=param_cols, showfliers=False)
-for i, c in enumerate(param_cols):
-    jitter = np.random.uniform(-0.15, 0.15, len(info))
-    plt.scatter(np.full(len(info), i + 1) + jitter, info[c], s=12,
-                color="#257de0", alpha=0.6)
-plt.title("Sleep parameters of all subjects")
-plt.ylabel("duration [min]")
-
-plt.subplot(1, 2, 2)
-plt.hist(info["SE"], bins=10, color="#257de0", edgecolor="white")
-plt.axvline(85, color="#666666", linestyle="--", label="SE = 85 %")
-plt.title("Sleep efficiency")
-plt.xlabel("SE [% of TRT]")
-plt.ylabel("count")
-plt.legend()
-plt.tight_layout()
-plt.show()
-
 # Correlation between demographic and sleep parameters
 num_cols = ["age", "SE"] + param_cols
 corr = info[num_cols].corr()
@@ -280,14 +260,6 @@ for i, v in enumerate(class_counts.values):
     plt.text(i, v, f"{100 * v / class_counts.sum():.1f} %", ha="center", va="bottom")
 plt.title("Class distribution: 30 s epochs per stage (all subjects)")
 plt.ylabel("number of epochs")
-
-plt.subplot(1, 2, 2)
-plt.scatter(check["TST"], check["TST_hypno"], color="#257de0")
-lims = [check[["TST", "TST_hypno"]].min().min() - 10, check[["TST", "TST_hypno"]].max().max() + 10]
-plt.plot(lims, lims, color="#666666", linestyle="--", linewidth=1)
-plt.title("TST: subject table vs. hypnogram")
-plt.xlabel("TST table [min]")
-plt.ylabel("TST from hypnogram [min]")
 plt.tight_layout()
 plt.show()
 
@@ -345,6 +317,7 @@ plt.tight_layout()
 plt.show()
 
 # %% 1.6 EDF headers of all recordings (read from the zips without extraction)
+
 headers = {}
 for subj in tqdm(subjects, desc="Reading EDF headers"):
     headers[subj] = read_edf_header_from_zip(subject_zips[subj])
@@ -381,6 +354,8 @@ print("Raw label variants:", sorted({h['labels'][0] for h in headers.values()}))
 non_eeg = [c for c in channel_sets[subjects[0]] if c not in pos_names]
 print("Non-EEG (PSG) channels:", non_eeg)
 
+# Todo: delete
+"""
 # Plot electrode positions
 plt.figure(figsize=(14, 6))
 plt.subplot(1, 2, 1)
@@ -400,6 +375,7 @@ ax.set_ylabel("y [cm]")
 ax.set_zlabel("z [cm]")
 plt.tight_layout()
 plt.show()
+"""
 
 # %% 1.7 Artifact matrices (1 = clean epoch, 0 = artifact; per epoch x EEG channel)
 # visnum codes the sleep stage: 1=W, 0=R, -1=N1, -2=N2, -3=N3, -4=L
@@ -460,20 +436,6 @@ plt.xticks(rotation=90)
 plt.ylim(80, 100)
 plt.title("Clean epochs per subject")
 plt.ylabel("clean channel-epochs [%]")
-
-plt.subplot(1, 3, 2)
-plt.boxplot([100 * clean_stage.loc[clean_stage["stage"] == s, "clean"] for s in STAGES],
-            tick_labels=STAGES)
-plt.title("Clean epochs per sleep stage")
-plt.ylabel("clean channel-epochs [%]")
-
-plt.subplot(1, 3, 3)
-sc = plt.scatter(-pos["y"], pos["x"], c=100 * clean_channel, cmap="Blues", s=80,
-                 edgecolor="#666666")
-plt.colorbar(sc, label="clean [%]")
-plt.title("Clean epochs per electrode")
-plt.axis("equal")
-plt.axis("off")
 plt.tight_layout()
 plt.show()
 
@@ -644,6 +606,8 @@ plt.show()
 
 
 # %% 2.6 Relative band power per sleep stage
+# Todo: Delete
+"""
 def band_power(psd, rel=True):
     # psd: (..., freqs) -> dict band -> (...)
     df = freqs[1] - freqs[0]
@@ -677,6 +641,7 @@ for j, name in enumerate(BANDS):
         plt.ylabel("relative power (C3)")
 plt.tight_layout()
 plt.show()
+"""
 
 # %% 2.7 Whole-night spectrogram with hypnogram
 subj = SUBJECTS_SIGNAL[0]
@@ -701,7 +666,9 @@ plt.xlabel("time since recording start [h]")
 plt.tight_layout()
 plt.show()
 
-# %% 2.8 Topography of relative band power per sleep stage
+# %% 2.8 Topography of relative band power per sleep 
+# Todo: Delete
+"""
 # Position file: x = anterior, y = left, z = up (cm) -> MNE head coordinates in m
 ch_pos = {r["channel"]: np.array([-r["y"], r["x"], r["z"]]) / 100 for _, r in pos.iterrows()}
 montage = mne.channels.make_dig_montage(ch_pos=ch_pos, coord_frame="head")
@@ -739,8 +706,11 @@ for b, name in enumerate(BANDS):
 plt.suptitle("Relative band power per sleep stage (rows: bands, columns: stages)")
 plt.tight_layout()
 plt.show()
+"""
 
 # %% 2.9 Signal amplitude per stage (EEG, EOG, chin EMG)
+# Todo: Delete
+"""
 plt.figure(figsize=(14, 4))
 for j, ch in enumerate(["C3", "EOG1", "ChEMG1"]):
     std, stage = channel_values("std", ch)
@@ -756,6 +726,7 @@ for j, ch in enumerate(["C3", "EOG1", "ChEMG1"]):
         plt.ylabel("std [uV]")
 plt.tight_layout()
 plt.show()
+"""
 
 # %% Summary
 print("=" * 70)
