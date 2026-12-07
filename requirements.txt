@@ -7,3 +7,8 @@ scikit-learn
 mne
 h5py
 tqdm
+# Part 3 (models); tf-keras and tensorflow-probability must match the TensorFlow version
+tensorflow
+tf-keras
+tensorflow-probability
+setuptools          # provides 'distutils' on Python 3.12 (needed by tensorflow-probability)
