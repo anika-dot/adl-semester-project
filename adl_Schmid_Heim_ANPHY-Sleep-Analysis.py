@@ -1,9 +1,6 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
+
 """
 ADL Semester Project - ANPHY-Sleep
-Part 1: Data Exploration
-Part 2: Data Analysis
 
 Dataset: ANPHY-Sleep, Open Sleep Database from Healthy Adults using
 High-Density Scalp EEG (Wei et al.). 29 healthy subjects, overnight
@@ -13,6 +10,7 @@ PSG + 83-channel HD-EEG at 1000 Hz, sleep stages scored in 30 s epochs.
 """
 
 import io
+import json
 import os
 import glob
 import zipfile
@@ -21,8 +19,13 @@ import mne
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from scipy.signal import welch
+from scipy.signal import welch, spectrogram
 from tqdm import tqdm
+import tensorflow as tf 
+import tf_keras 
+import tensorflow_probability as tfp 
+from sklearn.utils.class_weight import compute_class_weight 
+from sklearn.metrics import f1_score, cohen_kappa_score, confusion_matrix 
 
 mne.set_log_level("error")
 
@@ -354,28 +357,6 @@ print("Raw label variants:", sorted({h['labels'][0] for h in headers.values()}))
 non_eeg = [c for c in channel_sets[subjects[0]] if c not in pos_names]
 print("Non-EEG (PSG) channels:", non_eeg)
 
-# Todo: delete
-"""
-# Plot electrode positions
-plt.figure(figsize=(14, 6))
-plt.subplot(1, 2, 1)
-plt.scatter(-pos["y"], pos["x"], color="#257de0", s=30)
-for _, r in pos.iterrows():
-    plt.text(-r["y"], r["x"] + 0.3, r["channel"], fontsize=7, ha="center")
-plt.title("HD-EEG electrode positions (top view)")
-plt.xlabel("left - right [cm]")
-plt.ylabel("posterior - anterior [cm]")
-plt.axis("equal")
-
-ax = plt.subplot(1, 2, 2, projection="3d")
-ax.scatter(pos["x"], pos["y"], pos["z"], color="#257de0", s=20)
-ax.set_title("Electrode positions (3D)")
-ax.set_xlabel("x [cm]")
-ax.set_ylabel("y [cm]")
-ax.set_zlabel("z [cm]")
-plt.tight_layout()
-plt.show()
-"""
 
 # %% 1.7 Artifact matrices (1 = clean epoch, 0 = artifact; per epoch x EEG channel)
 # visnum codes the sleep stage: 1=W, 0=R, -1=N1, -2=N2, -3=N3, -4=L
@@ -604,46 +585,7 @@ plt.suptitle(f"Mean PSD per sleep stage ({', '.join(SUBJECTS_SIGNAL)})")
 plt.tight_layout()
 plt.show()
 
-
-# %% 2.6 Relative band power per sleep stage
-# Todo: Delete
-"""
-def band_power(psd, rel=True):
-    # psd: (..., freqs) -> dict band -> (...)
-    df = freqs[1] - freqs[0]
-    total = psd.sum(axis=-1) * df
-    out = {}
-    for name, (lo, hi) in BANDS.items():
-        idx = (freqs >= lo) & (freqs < hi)
-        out[name] = psd[..., idx].sum(axis=-1) * df
-        if rel:
-            out[name] = out[name] / total
-    return out
-
-
-psd_c3, stage_c3 = channel_values("psd", "C3")
-bp_c3 = band_power(psd_c3)
-band_table = pd.DataFrame(bp_c3).assign(stage=stage_c3)
-print("Mean relative band power at C3:")
-print(band_table.groupby("stage").mean().reindex(STAGES).round(3))
-
-plt.figure(figsize=(16, 4))
-for j, name in enumerate(BANDS):
-    plt.subplot(1, len(BANDS), j + 1)
-    bp = plt.boxplot([bp_c3[name][stage_c3 == s] for s in STAGES], tick_labels=STAGES,
-                     showfliers=False, patch_artist=True)
-    for patch, s in zip(bp["boxes"], STAGES):
-        patch.set_facecolor(STAGE_COLORS[s])
-        patch.set_alpha(0.7)
-    lo, hi = BANDS[name]
-    plt.title(f"{name} ({lo}-{hi} Hz)")
-    if j == 0:
-        plt.ylabel("relative power (C3)")
-plt.tight_layout()
-plt.show()
-"""
-
-# %% 2.7 Whole-night spectrogram with hypnogram
+# %% 2.6 Whole-night spectrogram with hypnogram
 subj = SUBJECTS_SIGNAL[0]
 f = features[subj]
 ch = list(f["ch_names"]).index("C3")
@@ -666,67 +608,6 @@ plt.xlabel("time since recording start [h]")
 plt.tight_layout()
 plt.show()
 
-# %% 2.8 Topography of relative band power per sleep 
-# Todo: Delete
-"""
-# Position file: x = anterior, y = left, z = up (cm) -> MNE head coordinates in m
-ch_pos = {r["channel"]: np.array([-r["y"], r["x"], r["z"]]) / 100 for _, r in pos.iterrows()}
-montage = mne.channels.make_dig_montage(ch_pos=ch_pos, coord_frame="head")
-eeg_info = mne.create_info(pos_names, fs, "eeg")
-eeg_info.set_montage(montage)
-# Head sphere as in EEGLAB: Fpz, Oz, T3 (=T7) and T4 (=T8) lie on the head circle
-ref = np.array([ch_pos[c] for c in ["Fpz", "Oz", "T3", "T4"]])
-center = np.array([(ch_pos["T3"][0] + ch_pos["T4"][0]) / 2,
-                   (ch_pos["Fpz"][1] + ch_pos["Oz"][1]) / 2,
-                   ref[:, 2].mean()])
-sphere = (*center, np.linalg.norm(ref[:, :2] - center[:2], axis=1).mean())
-
-topo = {name: np.zeros((len(STAGES), len(pos_names))) for name in BANDS}
-for c, ch in enumerate(pos_names):
-    psd, stage = channel_values("psd", ch)
-    bp = band_power(psd)
-    for name in BANDS:
-        for i, s in enumerate(STAGES):
-            topo[name][i, c] = bp[name][stage == s].mean()
-
-plt.figure(figsize=(14, 14))
-for b, name in enumerate(BANDS):
-    vmin, vmax = topo[name].min(), topo[name].max()
-    for i, s in enumerate(STAGES):
-        ax = plt.subplot(len(BANDS), len(STAGES), b * len(STAGES) + i + 1)
-        im, _ = mne.viz.plot_topomap(topo[name][i], eeg_info, axes=ax, show=False,
-                                     cmap="Blues", vlim=(vmin, vmax), sphere=sphere,
-                                     contours=0, sensors=True)
-        if b == 0:
-            ax.set_title(s)
-        if i == 0:
-            ax.text(-0.15, 0.5, name, transform=ax.transAxes, rotation=90,
-                    ha="center", va="center", fontsize=12)
-    plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-plt.suptitle("Relative band power per sleep stage (rows: bands, columns: stages)")
-plt.tight_layout()
-plt.show()
-"""
-
-# %% 2.9 Signal amplitude per stage (EEG, EOG, chin EMG)
-# Todo: Delete
-"""
-plt.figure(figsize=(14, 4))
-for j, ch in enumerate(["C3", "EOG1", "ChEMG1"]):
-    std, stage = channel_values("std", ch)
-    plt.subplot(1, 3, j + 1)
-    bp = plt.boxplot([std[stage == s] for s in STAGES], tick_labels=STAGES,
-                     showfliers=False, patch_artist=True)
-    for patch, s in zip(bp["boxes"], STAGES):
-        patch.set_facecolor(STAGE_COLORS[s])
-        patch.set_alpha(0.7)
-    plt.yscale("log")
-    plt.title(f"{ch}: epoch standard deviation")
-    if j == 0:
-        plt.ylabel("std [uV]")
-plt.tight_layout()
-plt.show()
-"""
 
 # %% Summary
 print("=" * 70)
@@ -739,3 +620,422 @@ print("Class shares [%]:", (100 * class_counts / class_counts.sum()).round(1).to
 print(f"Clean channel-epochs (artifact matrix): {art_overview['clean_%'].mean():.1f} % on average")
 print(f"Signal analysis based on: {', '.join(SUBJECTS_SIGNAL)}")
 print("Features cached in:", FEATURE_DIR)
+
+
+
+# =============================================================================
+# PART 3: Preprocessing for deep learning
+# =============================================================================
+
+# %% 3.1 Spectrogram preprocessing
+# Part 2 computed one Welch PSD per epoch (no time axis). The CNN needs an
+# "image" per 30 s epoch: a log-power spectrogram (frequency x time) per
+# channel, with the channels stacked like the RGB channels of an image.
+#   2 s Hann windows, 1 s overlap -> 29 time steps, 0.5 Hz resolution
+#   0.5-30 Hz                     -> 60 frequency bins
+#   -> one sample: (60, 29, n_channels), channels last (Keras convention)
+
+SUBJECTS_MODEL = subjects            # all 29 subjects
+MODEL_CHANNELS = ["F3", "F4", "C3", "C4", "O1", "O2", "EOG1", "ChEMG1"]
+SPEC_WIN, SPEC_STEP = 2.0, 1.0        # window length / step in seconds
+SPEC_FMIN, SPEC_FMAX = 0.5, 30.0      # frequency range in Hz
+SPEC_DIR = os.path.join(DATA_DIR, "spectrograms")
+os.makedirs(SPEC_DIR, exist_ok=True)
+# Each EDF is ~5.5 GB (all subjects: ~160 GB). The EDF is only an extracted copy
+# of the zip, so it is deleted once its spectrograms are cached (except the
+# subjects of Part 2, which are still needed there).
+DELETE_EDF_AFTER_CACHE = True
+
+
+def edf_target(subj):
+    # Path of the extracted EDF file (same location as in 2.1)
+    return os.path.join(DATA_DIR, headers[subj]["edf_file"])
+
+
+def load_raw(subj):
+    # Extract (if needed) and open one recording lazily, same steps as 2.1 / 2.2
+    if subj in raws:
+        return raws[subj], to_uv[subj]
+    target = edf_target(subj)
+    if not os.path.exists(target):
+        edf_name = headers[subj]["edf_file"]
+        with zipfile.ZipFile(subject_zips[subj]) as z:
+            print(f"Extracting {edf_name} (~{z.getinfo(edf_name).file_size / 1e9:.1f} GB) ...")
+            z.extract(edf_name, DATA_DIR)
+    raw = mne.io.read_raw_edf(target, preload=False)
+    raw.rename_channels(lambda c: normalize_channel(c, pos_case))
+    raw.set_channel_types({c: t for c, t in channel_types.items() if c in raw.ch_names})
+    scale = np.array([1e6 if u == "uV" else 1.0 for u in headers[subj]["channel_units"]])
+    return raw, scale
+
+
+def compute_epoch_spectrograms(subj, chunk_epochs=20):
+    # Log-power spectrogram of every scored epoch (W/N1/N2/N3/R) of one subject
+    raw, scale = load_raw(subj)
+    sfreq = raw.info["sfreq"]
+    n_samples = int(EPOCH_LEN * sfreq)
+    ch_scale = scale[[raw.ch_names.index(c) for c in MODEL_CHANNELS]].astype(np.float32)[:, None]
+
+    hyp = hypnos[subj]
+    sel = hyp[hyp["stage"].isin(STAGES)]
+    sel = sel[(sel["onset"] * sfreq + n_samples) <= raw.n_times].reset_index(drop=True)
+    starts = (sel["onset"].to_numpy() * sfreq).astype(int)
+
+    spec_list = []
+    for k in tqdm(range(0, len(sel), chunk_epochs), desc=f"Spectrograms {subj}"):
+        st = starts[k:k + chunk_epochs]
+        block = raw.get_data(picks=MODEL_CHANNELS, start=st[0],
+                             stop=st[-1] + n_samples).astype(np.float32) * ch_scale
+        epochs = np.stack([block[:, s - st[0]:s - st[0] + n_samples] for s in st])
+        freqs, times, sxx = spectrogram(
+            epochs, fs=sfreq, window="hann",
+            nperseg=int(SPEC_WIN * sfreq),
+            noverlap=int((SPEC_WIN - SPEC_STEP) * sfreq),
+            detrend="constant", scaling="density", axis=-1,
+        )                                              # (epochs, channels, freqs, times)
+        keep = (freqs >= SPEC_FMIN) & (freqs <= SPEC_FMAX)
+        log_sxx = 10 * np.log10(sxx[:, :, keep, :] + 1e-6)   # dB uV^2/Hz
+        spec_list.append(log_sxx.transpose(0, 2, 3, 1).astype(np.float32))  # channels last
+
+    # Epoch is clean if all selected EEG channels are clean (artifact matrix 1.7);
+    # EOG/EMG have no artifact info, misaligned subjects are not masked
+    eeg_idx = [pos_names.index(c) for c in MODEL_CHANNELS if c in pos_names]
+    epoch = sel["epoch"].to_numpy()
+    if subj in art_misaligned or subj not in artifacts:
+        clean = np.ones(len(epoch), dtype=bool)
+    else:
+        clean_mat = artifacts[subj]["clean"]
+        clean = np.array([clean_mat[e, eeg_idx].all() if e < len(clean_mat) else False
+                          for e in epoch])
+
+    return {
+        "spec": np.concatenate(spec_list),          # (epochs, freqs, times, channels) in dB
+        "freqs": freqs[keep],
+        "times": times,
+        "label": sel["stage"].map({s: i for i, s in enumerate(STAGES)}).to_numpy(),
+        "stage": sel["stage"].to_numpy(dtype="U3"),
+        "epoch": epoch,
+        "clean": clean,
+        "ch_names": np.array(MODEL_CHANNELS, dtype="U16"),
+    }
+
+
+specs = {}
+for subj in SUBJECTS_MODEL:
+    missing = [c for c in MODEL_CHANNELS if c not in channel_sets[subj]]
+    if missing:
+        print(f"{subj}: skipped, channels {missing} not recorded")
+        continue
+    cache = os.path.join(SPEC_DIR, f"{subj}_spectrograms.npz")
+    if not os.path.exists(cache):
+        np.savez_compressed(cache, **compute_epoch_spectrograms(subj))
+        if DELETE_EDF_AFTER_CACHE and subj not in SUBJECTS_SIGNAL:
+            os.remove(edf_target(subj))
+    specs[subj] = dict(np.load(cache, allow_pickle=False))
+    print(subj, specs[subj]["spec"].shape, "| clean:", specs[subj]["clean"].sum(),
+          "|", pd.Series(specs[subj]["stage"]).value_counts().reindex(STAGES).to_dict())
+
+subjects_available = sorted(specs)
+print(f"Subjects with spectrograms: {len(subjects_available)} / {len(SUBJECTS_MODEL)}")
+spec_freqs = specs[subjects_available[0]]["freqs"]
+spec_times = specs[subjects_available[0]]["times"]
+print("Input shape per epoch (freqs, times, channels):", specs[subjects_available[0]]["spec"].shape[1:])
+
+
+# %% 3.2 Normalisation per subject and dataset assembly
+def normalize_subject(spec):
+    # z-score per frequency bin and channel over all epochs of one subject
+    # -> removes individual differences in amplitude (skull, electrode impedance)
+    mean = spec.mean(axis=(0, 2), keepdims=True)
+    std = spec.std(axis=(0, 2), keepdims=True) + 1e-6
+    return ((spec - mean) / std).astype(np.float32)
+
+
+def build_dataset(subject_list, clean_only=False):
+    # Stack the epochs of several subjects (in recording order) into
+    # X (N, F, T, C), y (N,), the subject id and the epoch number of each sample
+    X, y, groups, epochs = [], [], [], []
+    for subj in subject_list:
+        s = specs[subj]
+        m = s["clean"] if clean_only else np.ones(len(s["label"]), dtype=bool)
+        X.append(normalize_subject(s["spec"])[m])
+        y.append(s["label"][m])
+        groups.append(np.full(m.sum(), subj))
+        epochs.append(s["epoch"][m])
+    return (np.concatenate(X), np.concatenate(y),
+            np.concatenate(groups), np.concatenate(epochs))
+
+
+# ===================================================================
+# PART 4: SHARED DATA SPLIT: used by BOTH models (Bayesian CNN, Transformer)
+# ==========================================================================
+
+# Split by SUBJECT (not by epoch): all epochs of one person are in exactly
+# one set, so the test score measures generalisation to new people.
+# The split and the datasets are saved to data/model_data/:
+#   split_subjects.json          subject lists of train / val / test
+#   {train,val,test}.npz         X (N, 60, 29, 8)  normalised log-spectrograms
+#                                y (N,)            0=W, 1=N1, 2=N2, 3=N3, 4=R
+#                                subject (N,)      subject id per epoch
+#                                epoch (N,)        epoch number in the night
+#                                                  (consecutive epochs -> sequences)
+#                                stages, channels, freqs, times (metadata)
+# Load in another script:
+#   d = np.load("data/model_data/train.npz"); X_train, y_train = d["X"], d["y"]
+
+SPLIT_SEED = 22
+N_TEST, N_VAL = 5, 4                    # subjects; the rest (~20) is training
+MODEL_DATA_DIR = os.path.join(DATA_DIR, "model_data")
+os.makedirs(MODEL_DATA_DIR, exist_ok=True)
+
+split_file = os.path.join(MODEL_DATA_DIR, "split_subjects.json")
+if os.path.exists(split_file):
+    with open(split_file) as fh:
+        split = json.load(fh)          # keep an existing split fixed
+else:
+    perm = list(np.random.default_rng(SPLIT_SEED).permutation(subjects_available))
+    split = {
+        "test": sorted(perm[:N_TEST]),
+        "val": sorted(perm[N_TEST:N_TEST + N_VAL]),
+        "train": sorted(perm[N_TEST + N_VAL:]),
+    }
+    with open(split_file, "w") as fh:
+        json.dump(split, fh, indent=2)
+print(json.dumps(split, indent=2))
+
+data = {}
+for part in ["train", "val", "test"]:
+    X, y, subj_ids, ep = build_dataset(split[part])
+    data[part] = (X, y)
+    np.savez(os.path.join(MODEL_DATA_DIR, f"{part}.npz"), X=X, y=y, subject=subj_ids, epoch=ep,
+             stages=np.array(STAGES), channels=np.array(MODEL_CHANNELS),
+             freqs=spec_freqs, times=spec_times)
+    print(f"{part:5s}: X {X.shape} | ",
+          dict(zip(STAGES, np.bincount(y, minlength=len(STAGES)))))
+
+X_train, y_train = data["train"]
+X_val, y_val = data["val"]
+X_test, y_test = data["test"]
+
+# ======================= END OF SHARED DATA SPLIT ========================
+
+# %% 3.4 Sanity check: mean normalised spectrogram per sleep stage (C3, training set)
+c3 = MODEL_CHANNELS.index("C3")
+plt.figure(figsize=(16, 3.5))
+for i, s in enumerate(STAGES):
+    plt.subplot(1, len(STAGES), i + 1)
+    plt.imshow(X_train[y_train == i, :, :, c3].mean(axis=0), aspect="auto", origin="lower",
+               cmap="viridis", vmin=-1, vmax=1,
+               extent=[spec_times[0], spec_times[-1], spec_freqs[0], spec_freqs[-1]])
+    plt.title(f"{s} (n = {np.sum(y_train == i)})")
+    plt.xlabel("time [s]")
+    if i == 0:
+        plt.ylabel("frequency [Hz]")
+    plt.grid(False)
+plt.colorbar(label="z-score")
+plt.suptitle("Mean normalised spectrogram per sleep stage (C3, CNN input)")
+plt.tight_layout()
+plt.show()
+
+# =============================================================================
+# PART 5: CNN baseline and Bayesian CNN
+# =============================================================================
+
+# %% 3.5 Models: CNN baseline and Bayesian CNN
+# Baseline: ordinary CNN, point estimates for all weights, dropout as regulariser.
+# Bayesian: every Conv/Dense layer is replaced by its Flipout version
+# (variational inference): each weight is a Normal distribution, the loss is
+# cross-entropy + KL(posterior || prior), the KL is divided by the number of
+# training samples (one epoch of data = one ELBO estimate).
+
+tf_keras.utils.set_random_seed(22)
+MODEL_DIR = os.path.join(DATA_DIR, "models")
+os.makedirs(MODEL_DIR, exist_ok=True)
+
+INPUT_SHAPE = X_train.shape[1:]        # (60, 29, 8)
+N_CLASSES = len(STAGES)
+N_TRAIN = X_train.shape[0]
+Y_train = tf_keras.utils.to_categorical(y_train, N_CLASSES)
+Y_val = tf_keras.utils.to_categorical(y_val, N_CLASSES)
+
+# N1 is rare -> weight the classes inversely to their frequency
+class_weight = dict(enumerate(compute_class_weight("balanced", classes=np.arange(N_CLASSES),
+                                                   y=y_train)))
+print("Class weights:", {STAGES[k]: round(v, 2) for k, v in class_weight.items()})
+
+
+def build_baseline():
+    model = tf_keras.Sequential([
+        tf_keras.layers.Convolution2D(8, (3, 3), padding="same", activation="relu",
+                                      input_shape=INPUT_SHAPE),
+        tf_keras.layers.Convolution2D(8, (3, 3), padding="same", activation="relu"),
+        tf_keras.layers.MaxPooling2D((2, 2)),
+        tf_keras.layers.Convolution2D(16, (3, 3), padding="same", activation="relu"),
+        tf_keras.layers.Convolution2D(16, (3, 3), padding="same", activation="relu"),
+        tf_keras.layers.MaxPooling2D((2, 2)),
+        tf_keras.layers.Flatten(),
+        tf_keras.layers.Dense(100, activation="relu"),
+        tf_keras.layers.Dropout(0.5),
+        tf_keras.layers.Dense(100, activation="relu"),
+        tf_keras.layers.Dropout(0.5),
+        tf_keras.layers.Dense(N_CLASSES, activation="softmax"),
+    ])
+    model.compile(loss="categorical_crossentropy",
+                  optimizer=tf_keras.optimizers.Adam(), metrics=["accuracy"])
+    return model
+
+
+def kernel_divergence_fn(q, p, _):
+    return tfp.distributions.kl_divergence(q, p) / tf.cast(N_TRAIN, q.dtype)
+
+
+def build_bayesian():
+    kw = {"padding": "same", "activation": "relu", "kernel_divergence_fn": kernel_divergence_fn}
+    model = tf_keras.Sequential([
+        tfp.layers.Convolution2DFlipout(8, (3, 3), input_shape=INPUT_SHAPE, **kw),
+        tfp.layers.Convolution2DFlipout(8, (3, 3), **kw),
+        tf_keras.layers.MaxPooling2D((2, 2)),
+        tfp.layers.Convolution2DFlipout(16, (3, 3), **kw),
+        tfp.layers.Convolution2DFlipout(16, (3, 3), **kw),
+        tf_keras.layers.MaxPooling2D((2, 2)),
+        tf_keras.layers.Flatten(),
+        tfp.layers.DenseFlipout(100, activation="relu", kernel_divergence_fn=kernel_divergence_fn),
+        tfp.layers.DenseFlipout(100, activation="relu", kernel_divergence_fn=kernel_divergence_fn),
+        tfp.layers.DenseFlipout(N_CLASSES, activation="softmax",
+                                kernel_divergence_fn=kernel_divergence_fn),
+    ])
+    model.compile(loss="categorical_crossentropy",
+                  optimizer=tf_keras.optimizers.Adam(), metrics=["accuracy"])
+    return model
+
+
+model_base = build_baseline()
+model_vi = build_bayesian()
+model_base.summary()
+model_vi.summary()
+
+
+# %% 3.6 Training (weights are cached; delete the file to retrain)
+def train_or_load(model, name, max_epochs, patience):
+    path = os.path.join(MODEL_DIR, f"{name}.weights.h5")
+    if os.path.exists(path):
+        model.load_weights(path)
+        print(f"{name}: weights loaded from {path}")
+        return None
+    history = model.fit(
+        X_train, Y_train, validation_data=(X_val, Y_val),
+        epochs=max_epochs, batch_size=128, class_weight=class_weight, verbose=2,
+        callbacks=[tf_keras.callbacks.EarlyStopping(monitor="val_loss", patience=patience,
+                                                    restore_best_weights=True)],
+    )
+    model.save_weights(path)
+    return history
+
+
+hist_base = train_or_load(model_base, "cnn_baseline", max_epochs=50, patience=5)
+# The Bayesian loss is noisy (sampled weights) and also contains the KL term
+# -> more epochs and more patience
+hist_vi = train_or_load(model_vi, "cnn_bayesian", max_epochs=100, patience=10)
+
+plt.figure(figsize=(12, 4))
+for i, (name, h) in enumerate([("CNN baseline", hist_base), ("Bayesian CNN", hist_vi)]):
+    if h is None:
+        continue
+    plt.subplot(1, 2, i + 1)
+    plt.plot(h.history["loss"], label="train")
+    plt.plot(h.history["val_loss"], label="validation")
+    plt.title(f"{name}: loss")
+    plt.xlabel("epoch")
+    plt.legend()
+plt.tight_layout()
+plt.show()
+
+
+# %% 3.7 Evaluation on the test subjects
+T_MC = 50                               # forward passes of the Bayesian CNN
+
+
+def entropy(p):
+    return -np.sum(p * np.log2(p + 1e-14), axis=-1)
+
+
+p_base = model_base.predict(X_test, batch_size=512, verbose=0)
+# Each forward pass of the Bayesian CNN samples new weights -> T_MC predictions
+p_vi_samples = np.stack([model_vi.predict(X_test, batch_size=512, verbose=0)
+                         for _ in tqdm(range(T_MC), desc="MC sampling")])   # (T, N, K)
+p_vi = p_vi_samples.mean(axis=0)
+
+unc = {
+    "CNN baseline": entropy(p_base),                 # total uncertainty (softmax only)
+    "Bayesian CNN": entropy(p_vi),                   # total uncertainty (predictive)
+}
+# Epistemic part: mutual information = H[mean p] - mean H[p] (disagreement of the samples)
+epistemic_vi = entropy(p_vi) - entropy(p_vi_samples).mean(axis=0)
+probs = {"CNN baseline": p_base, "Bayesian CNN": p_vi}
+
+rows = {}
+for name, p in probs.items():
+    pred = p.argmax(axis=1)
+    correct = pred == y_test
+    rows[name] = {
+        "accuracy": np.mean(correct),
+        "macro F1": f1_score(y_test, pred, average="macro"),
+        "Cohen kappa": cohen_kappa_score(y_test, pred),
+        "NLL": np.mean(-np.log(np.clip(p[np.arange(len(y_test)), y_test], 1e-14, 1))),
+        "entropy correct": unc[name][correct].mean(),
+        "entropy wrong": unc[name][~correct].mean(),
+    }
+results = pd.DataFrame(rows).round(3)
+print(results)
+
+# Confusion matrices (rows: true stage, normalised per row)
+plt.figure(figsize=(11, 4.5))
+for i, (name, p) in enumerate(probs.items()):
+    cm = confusion_matrix(y_test, p.argmax(axis=1), labels=range(N_CLASSES), normalize="true")
+    plt.subplot(1, 2, i + 1)
+    plt.imshow(cm, cmap="Blues", vmin=0, vmax=1)
+    for a in range(N_CLASSES):
+        for b in range(N_CLASSES):
+            plt.text(b, a, f"{cm[a, b]:.2f}", ha="center", va="center",
+                     color="white" if cm[a, b] > 0.5 else "black")
+    plt.xticks(range(N_CLASSES), STAGES)
+    plt.yticks(range(N_CLASSES), STAGES)
+    plt.xlabel("predicted")
+    plt.ylabel("true")
+    plt.title(name)
+    plt.grid(False)
+plt.tight_layout()
+plt.show()
+
+# Uncertainty per true sleep stage and accuracy when the most uncertain epochs are rejected
+fractions = np.linspace(0, 0.5, 11)
+
+
+def accuracy_rejection(p, u, y):
+    correct = (p.argmax(axis=1) == y)[np.argsort(u)]       # most certain first
+    return [correct[:int(round((1 - f) * len(y)))].mean() for f in fractions]
+
+
+plt.figure(figsize=(16, 4.5))
+for i, (name, u) in enumerate(list(unc.items()) + [("Bayesian CNN (epistemic)", epistemic_vi)]):
+    plt.subplot(1, 4, i + 1)
+    bp = plt.boxplot([u[y_test == k] for k in range(N_CLASSES)], tick_labels=STAGES,
+                     showfliers=False, patch_artist=True)
+    for patch, s in zip(bp["boxes"], STAGES):
+        patch.set_facecolor(STAGE_COLORS[s])
+        patch.set_alpha(0.7)
+    plt.title(name)
+    plt.ylabel("mutual information [bit]" if "epistemic" in name else "entropy [bit]")
+plt.subplot(1, 4, 4)
+for name, u in unc.items():
+    plt.plot(100 * fractions, 100 * np.array(accuracy_rejection(probs[name], u, y_test)),
+             marker="o", label=name)
+plt.plot(100 * fractions, 100 * np.array(accuracy_rejection(p_vi, epistemic_vi, y_test)),
+         marker="o", linestyle="--", label="Bayesian CNN (epistemic)")
+plt.xlabel("rejected most uncertain epochs [%]")
+plt.ylabel("accuracy on remaining epochs [%]")
+plt.title("Accuracy vs. rejection")
+plt.legend()
+plt.tight_layout()
+plt.show()
+
