@@ -864,86 +864,225 @@ class_weight = dict(enumerate(compute_class_weight("balanced", classes=np.arange
 print("Class weights:", {STAGES[k]: round(v, 2) for k, v in class_weight.items()})
 
 
-def build_baseline():
+# Hyperparameters: the defaults are the values of the course example (prob_CNN.py).
+# Both models read the SAME dictionary -> identical architecture unless a value
+# is changed on purpose. 'dropout' is only used by the baseline, 'kl_scale' only
+# by the Bayesian CNN.
+HPARAMS = {
+    "filters": (8, 16),     # filters of conv block 1 / conv block 2 (doubled after pooling)
+    "kernel": 3,            # 3x3 convolutions
+    "pool": 2,              # 2x2 max pooling (halves frequency and time)
+    "dense": 100,           # units of the two hidden dense layers
+    "lr": 1e-3,             # Adam learning rate
+    "batch_size": 128,
+    "dropout": 0.5,         # baseline only
+    "kl_scale": 1.0,        # Bayesian only: KL term = kl_scale * KL / N_TRAIN
+}
+MAX_EPOCHS = {"baseline": 50, "bayesian": 100}
+# The Bayesian loss is noisy (sampled weights) and contains the KL term -> more patience
+PATIENCE = {"baseline": 5, "bayesian": 10}
+
+
+def build_baseline(hp=HPARAMS):
+    f1, f2 = hp["filters"]
+    k, p = (hp["kernel"], hp["kernel"]), (hp["pool"], hp["pool"])
     model = tf_keras.Sequential([
-        tf_keras.layers.Convolution2D(8, (3, 3), padding="same", activation="relu",
+        tf_keras.layers.Convolution2D(f1, k, padding="same", activation="relu",
                                       input_shape=INPUT_SHAPE),
-        tf_keras.layers.Convolution2D(8, (3, 3), padding="same", activation="relu"),
-        tf_keras.layers.MaxPooling2D((2, 2)),
-        tf_keras.layers.Convolution2D(16, (3, 3), padding="same", activation="relu"),
-        tf_keras.layers.Convolution2D(16, (3, 3), padding="same", activation="relu"),
-        tf_keras.layers.MaxPooling2D((2, 2)),
+        tf_keras.layers.Convolution2D(f1, k, padding="same", activation="relu"),
+        tf_keras.layers.MaxPooling2D(p),
+        tf_keras.layers.Convolution2D(f2, k, padding="same", activation="relu"),
+        tf_keras.layers.Convolution2D(f2, k, padding="same", activation="relu"),
+        tf_keras.layers.MaxPooling2D(p),
         tf_keras.layers.Flatten(),
-        tf_keras.layers.Dense(100, activation="relu"),
-        tf_keras.layers.Dropout(0.5),
-        tf_keras.layers.Dense(100, activation="relu"),
-        tf_keras.layers.Dropout(0.5),
+        tf_keras.layers.Dense(hp["dense"], activation="relu"),
+        tf_keras.layers.Dropout(hp["dropout"]),
+        tf_keras.layers.Dense(hp["dense"], activation="relu"),
+        tf_keras.layers.Dropout(hp["dropout"]),
         tf_keras.layers.Dense(N_CLASSES, activation="softmax"),
     ])
     model.compile(loss="categorical_crossentropy",
-                  optimizer=tf_keras.optimizers.Adam(), metrics=["accuracy"])
+                  optimizer=tf_keras.optimizers.Adam(learning_rate=hp["lr"]),
+                  metrics=["accuracy"])
     return model
 
 
-def kernel_divergence_fn(q, p, _):
-    return tfp.distributions.kl_divergence(q, p) / tf.cast(N_TRAIN, q.dtype)
+def build_bayesian(hp=HPARAMS):
+    def kernel_divergence_fn(q, p, _):
+        return hp["kl_scale"] * tfp.distributions.kl_divergence(q, p) / tf.cast(N_TRAIN, q.dtype)
 
-
-def build_bayesian():
+    f1, f2 = hp["filters"]
+    k, p = (hp["kernel"], hp["kernel"]), (hp["pool"], hp["pool"])
     kw = {"padding": "same", "activation": "relu", "kernel_divergence_fn": kernel_divergence_fn}
     model = tf_keras.Sequential([
-        tfp.layers.Convolution2DFlipout(8, (3, 3), input_shape=INPUT_SHAPE, **kw),
-        tfp.layers.Convolution2DFlipout(8, (3, 3), **kw),
-        tf_keras.layers.MaxPooling2D((2, 2)),
-        tfp.layers.Convolution2DFlipout(16, (3, 3), **kw),
-        tfp.layers.Convolution2DFlipout(16, (3, 3), **kw),
-        tf_keras.layers.MaxPooling2D((2, 2)),
+        tfp.layers.Convolution2DFlipout(f1, k, input_shape=INPUT_SHAPE, **kw),
+        tfp.layers.Convolution2DFlipout(f1, k, **kw),
+        tf_keras.layers.MaxPooling2D(p),
+        tfp.layers.Convolution2DFlipout(f2, k, **kw),
+        tfp.layers.Convolution2DFlipout(f2, k, **kw),
+        tf_keras.layers.MaxPooling2D(p),
         tf_keras.layers.Flatten(),
-        tfp.layers.DenseFlipout(100, activation="relu", kernel_divergence_fn=kernel_divergence_fn),
-        tfp.layers.DenseFlipout(100, activation="relu", kernel_divergence_fn=kernel_divergence_fn),
+        tfp.layers.DenseFlipout(hp["dense"], activation="relu",
+                                kernel_divergence_fn=kernel_divergence_fn),
+        tfp.layers.DenseFlipout(hp["dense"], activation="relu",
+                                kernel_divergence_fn=kernel_divergence_fn),
         tfp.layers.DenseFlipout(N_CLASSES, activation="softmax",
                                 kernel_divergence_fn=kernel_divergence_fn),
     ])
     model.compile(loss="categorical_crossentropy",
-                  optimizer=tf_keras.optimizers.Adam(), metrics=["accuracy"])
+                  optimizer=tf_keras.optimizers.Adam(learning_rate=hp["lr"]),
+                  metrics=["accuracy"])
     return model
 
 
-model_base = build_baseline()
-model_vi = build_bayesian()
-model_base.summary()
-model_vi.summary()
+BUILDERS = {"baseline": build_baseline, "bayesian": build_bayesian}
+build_baseline().summary()
+build_bayesian().summary()
 
 
-# %% 3.6 Training (weights are cached; delete the file to retrain)
-def train_or_load(model, name, max_epochs, patience):
-    path = os.path.join(MODEL_DIR, f"{name}.weights.h5")
-    if os.path.exists(path):
-        model.load_weights(path)
-        print(f"{name}: weights loaded from {path}")
-        return None
-    history = model.fit(
+def hp_tag(kind, hp):
+    # Short unique name of a configuration, used for the cached files
+    tag = f"f{hp['filters'][0]}-{hp['filters'][1]}_k{hp['kernel']}_d{hp['dense']}" \
+          f"_lr{hp['lr']:g}_bs{hp['batch_size']}"
+    tag += f"_do{hp['dropout']:g}" if kind == "baseline" else f"_kl{hp['kl_scale']:g}"
+    return f"cnn_{kind}_{tag}"
+
+
+def train_or_load(kind, hp):
+    # Train one configuration with early stopping on the validation loss.
+    # Weights and loss history are cached per configuration -> rerunning the
+    # script (or the search) does not train the same configuration twice.
+    name = hp_tag(kind, hp)
+    w_path = os.path.join(MODEL_DIR, f"{name}.weights.h5")
+    h_path = os.path.join(MODEL_DIR, f"{name}.history.json")
+    tf_keras.utils.set_random_seed(22)            # same initialisation for every run
+    model = BUILDERS[kind](hp)
+    if os.path.exists(w_path):
+        model.load_weights(w_path)
+        with open(h_path) as fh:
+            history = json.load(fh)
+        return model, history
+    print(f"Training {name} ...")
+    h = model.fit(
         X_train, Y_train, validation_data=(X_val, Y_val),
-        epochs=max_epochs, batch_size=128, class_weight=class_weight, verbose=2,
-        callbacks=[tf_keras.callbacks.EarlyStopping(monitor="val_loss", patience=patience,
+        epochs=MAX_EPOCHS[kind], batch_size=hp["batch_size"], class_weight=class_weight,
+        verbose=2,
+        callbacks=[tf_keras.callbacks.EarlyStopping(monitor="val_loss", patience=PATIENCE[kind],
                                                     restore_best_weights=True)],
     )
-    model.save_weights(path)
-    return history
+    history = {key: [float(v) for v in vals] for key, vals in h.history.items()}
+    model.save_weights(w_path)
+    with open(h_path, "w") as fh:
+        json.dump(history, fh)
+    return model, history
 
 
-hist_base = train_or_load(model_base, "cnn_baseline", max_epochs=50, patience=5)
-# The Bayesian loss is noisy (sampled weights) and also contains the KL term
-# -> more epochs and more patience
-hist_vi = train_or_load(model_vi, "cnn_bayesian", max_epochs=100, patience=10)
+def predict_proba(model, X, n_samples=1):
+    # Bayesian CNN: average over n_samples forward passes (new weights each pass)
+    return np.mean([model.predict(X, batch_size=512, verbose=0) for _ in range(n_samples)], axis=0)
+
+
+# %% 3.6 Hyperparameter search (selection on the VALIDATION subjects only)
+# One-factor-at-a-time: start from the defaults, change one value at a
+# time, then combine the best value of every factor. 
+# Both models get the same search for the shared (architecture) parameters,
+# so neither model is tuned more than the other.
+# Selection criterion: macro F1 on the validation set (robust to the rare N1).
+# The test set is NOT used here.
+RUN_HPARAM_SEARCH = True               # False -> use the defaults directly
+N_MC_VAL = 10                          # forward passes for the Bayesian CNN on validation
+SEARCH_SPACE = {
+    "lr": [1e-3, 3e-4],
+    "filters": [(8, 16), (16, 32)],
+    "dense": [100, 200],
+    "dropout": [0.5, 0.3],             # baseline only
+    "kl_scale": [1.0, 0.1],            # Bayesian only
+}
+SEARCH_KEYS = {
+    "baseline": ["lr", "filters", "dense", "dropout"],
+    "bayesian": ["lr", "filters", "dense", "kl_scale"],
+}
+
+
+def evaluate_val(kind, hp):
+    model, history = train_or_load(kind, hp)
+    p = predict_proba(model, X_val, N_MC_VAL if kind == "bayesian" else 1)
+    pred = p.argmax(axis=1)
+    return {
+        "model": kind, "tag": hp_tag(kind, hp),
+        **{key: str(hp[key]) for key in SEARCH_KEYS[kind]},
+        "epochs": len(history["loss"]),
+        "val_acc": np.mean(pred == y_val),
+        "val_macro_f1": f1_score(y_val, pred, average="macro"),
+        "val_kappa": cohen_kappa_score(y_val, pred),
+    }
+
+
+best_hp = {"baseline": dict(HPARAMS), "bayesian": dict(HPARAMS)}
+if RUN_HPARAM_SEARCH:
+    search_rows = []
+    for kind in ["baseline", "bayesian"]:
+        # 1) defaults + one changed value per factor
+        configs = [dict(HPARAMS)]
+        for key in SEARCH_KEYS[kind]:
+            for value in SEARCH_SPACE[key]:
+                if value != HPARAMS[key]:
+                    configs.append({**HPARAMS, key: value})
+        rows = [evaluate_val(kind, hp) for hp in configs]
+
+        # 2) combine the best value of every factor (if not tested yet)
+        res = pd.DataFrame(rows)
+        combined = dict(HPARAMS)
+        for key in SEARCH_KEYS[kind]:
+            # configs that differ from the defaults only in 'key' (plus the default run)
+            cand = [(r["val_macro_f1"], hp[key]) for r, hp in zip(rows, configs)
+                    if all(hp[o] == HPARAMS[o] for o in SEARCH_KEYS[kind] if o != key)]
+            combined[key] = max(cand, key=lambda c: c[0])[1]
+        if hp_tag(kind, combined) not in res["tag"].values:
+            configs.append(combined)
+            rows.append(evaluate_val(kind, combined))
+
+        # 3) best configuration of this model
+        res = pd.DataFrame(rows)
+        best_idx = int(res["val_macro_f1"].idxmax())
+        best_hp[kind] = configs[best_idx]
+        search_rows += rows
+
+    search_results = pd.DataFrame(search_rows)
+    search_results.to_csv(os.path.join(MODEL_DIR, "hparam_search.csv"), index=False)
+    print(search_results.drop(columns="tag").round(3).to_string(index=False))
+
+    plt.figure(figsize=(14, 4))
+    for i, kind in enumerate(["baseline", "bayesian"]):
+        r = search_results[search_results["model"] == kind].reset_index(drop=True)
+        labels = ["default"] + [
+            ", ".join(f"{key}={r.loc[j, key]}" for key in SEARCH_KEYS[kind]
+                      if r.loc[j, key] != str(HPARAMS[key])) or "default"
+            for j in range(1, len(r))
+        ]
+        plt.subplot(1, 2, i + 1)
+        colors = ["#f47230" if t == hp_tag(kind, best_hp[kind]) else "#257de0" for t in r["tag"]]
+        plt.barh(labels, r["val_macro_f1"], color=colors)
+        plt.xlim(max(0, r["val_macro_f1"].min() - 0.05), min(1, r["val_macro_f1"].max() + 0.02))
+        plt.xlabel("validation macro F1")
+        plt.title(f"{'CNN baseline' if kind == 'baseline' else 'Bayesian CNN'} (orange = best)")
+        plt.gca().invert_yaxis()
+    plt.tight_layout()
+    plt.show()
+
+for kind in ["baseline", "bayesian"]:
+    print(f"Selected {kind}: {hp_tag(kind, best_hp[kind])}")
+
+
+# %% 3.7 Final models (best configuration, loaded from the cache of the search)
+model_base, hist_base = train_or_load("baseline", best_hp["baseline"])
+model_vi, hist_vi = train_or_load("bayesian", best_hp["bayesian"])
 
 plt.figure(figsize=(12, 4))
 for i, (name, h) in enumerate([("CNN baseline", hist_base), ("Bayesian CNN", hist_vi)]):
-    if h is None:
-        continue
     plt.subplot(1, 2, i + 1)
-    plt.plot(h.history["loss"], label="train")
-    plt.plot(h.history["val_loss"], label="validation")
+    plt.plot(h["loss"], label="train")
+    plt.plot(h["val_loss"], label="validation")
     plt.title(f"{name}: loss")
     plt.xlabel("epoch")
     plt.legend()
@@ -951,7 +1090,7 @@ plt.tight_layout()
 plt.show()
 
 
-# %% 3.7 Evaluation on the test subjects
+# %% 3.8 Evaluation on the test subjects (only once, with the selected models)
 T_MC = 50                               # forward passes of the Bayesian CNN
 
 
