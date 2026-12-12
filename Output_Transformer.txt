@@ -1,0 +1,737 @@
+(.venv) C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project>python adl_Schmid_Heim_ANPHY-Sleep-Analysis.py
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797090283.742098   37156 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797090316.050237   37156 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING:tensorflow:From C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+WARNING:tensorflow:From C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\internal\backend\numpy\_utils.py:48: The name tf.logging.TaskLevelStatusMessage is deprecated. Please use tf.compat.v1.logging.TaskLevelStatusMessage instead.
+
+WARNING:tensorflow:From C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\internal\backend\numpy\_utils.py:48: The name tf.control_flow_v2_enabled is deprecated. Please use tf.compat.v1.control_flow_v2_enabled instead.
+
+                                        file  size_GB
+                         Artifact matrix.zip 0.000048
+         Co-registered average positions.pos 0.000003
+                                    Code.zip 0.000003
+Details information for healthy subjects.csv 0.000002
+                            EPCTL01-2025.zip 3.274970
+                                 EPCTL02.zip 3.217635
+                                 EPCTL03.zip 2.839144
+                                 EPCTL04.zip 2.544698
+                                 EPCTL05.zip 2.635045
+                                 EPCTL06.zip 2.636044
+                                 EPCTL07.zip 3.164560
+                                 EPCTL08.zip 2.909682
+                                 EPCTL09.zip 3.140715
+                                 EPCTL10.zip 3.089853
+                                 EPCTL11.zip 2.482985
+                                 EPCTL12.zip 2.687247
+                                 EPCTL13.zip 3.034724
+                                 EPCTL14.zip 2.611168
+                                 EPCTL15.zip 2.721006
+                                 EPCTL16.zip 3.400497
+                                 EPCTL17.zip 3.426317
+                                 EPCTL18.zip 2.949940
+                                 EPCTL19.zip 3.042638
+                                 EPCTL20.zip 3.052221
+                                 EPCTL21.zip 3.089706
+                                 EPCTL22.zip 3.280089
+                                 EPCTL23.zip 3.457286
+                                 EPCTL24.zip 3.368548
+                                 EPCTL25.zip 3.175982
+                                 EPCTL26.zip 3.949868
+                                 EPCTL27.zip 3.478392
+                                 EPCTL28.zip 3.212236
+                                 EPCTL29.zip 2.858047
+                                  Readme.txt 0.000002
+Total size: 88.7 GB
+Number of subjects: 29
+   subject sex  age    TRT    TST  SE   SOL   REML  WASO    N1     N2     N3     R
+0  EPCTL01   F   23  476.0  453.0  95   1.0  113.0  22.0  37.0  235.5   92.5  88.0
+1  EPCTL02   M   24  508.5  411.0  81  10.5  198.5  87.0  42.0  246.0   88.0  35.0
+2  EPCTL03   M   27  380.5  352.5  93   5.0   73.5  23.0  33.0  152.5  103.5  63.5
+3  EPCTL04   M   35  367.5  253.5  69  54.0  164.5  60.0  47.5  107.0   62.0  37.0
+4  EPCTL05   M   26  364.5  341.0  94  13.0   83.0  10.5  35.5  154.5   85.0  66.0
+subject        str
+sex            str
+age          int64
+TRT        float64
+TST        float64
+SE           int64
+SOL        float64
+REML       float64
+WASO       float64
+N1         float64
+N2         float64
+N3         float64
+R          float64
+dtype: object
+      count        mean        std    min    25%    50%    75%    max
+age    29.0   32.172414   6.296649   20.0   27.0   34.0   36.0   44.0
+TRT    29.0  417.206897  46.564571  293.0  380.5  417.0  449.5  508.5
+TST    29.0  340.620690  59.007514  155.5  315.0  330.5  387.0  453.0
+SE     29.0   81.517241  10.105234   53.0   74.0   83.0   89.0   96.0
+SOL    29.0   17.344828  18.000547    1.0    5.0    9.0   22.5   66.0
+REML   29.0  114.551724  69.975550   37.0   66.5   91.0  133.0  323.0
+WASO   29.0   59.241379  37.743879   10.5   27.5   55.0   87.0  141.5
+N1     29.0   41.482759  12.442355   20.5   34.5   41.5   50.5   66.5
+N2     29.0  170.241379  44.668545   68.5  142.5  155.5  198.5  254.5
+N3     29.0   76.727586  17.404492   48.6   62.0   77.0   88.0  108.0
+R      29.0   52.155172  17.653462   18.0   39.5   51.0   67.0   88.0
+Missing values per column:
+subject    0
+sex        0
+age        0
+TRT        0
+TST        0
+SE         0
+SOL        0
+REML       0
+WASO       0
+N1         0
+N2         0
+N3         0
+R          0
+dtype: int64
+sex
+F    13
+M    16
+Name: count, dtype: int64
+     count       mean       std   min   25%   50%    75%   max
+sex                                                           
+F     13.0  34.076923  5.837544  23.0  32.0  35.0  36.00  44.0
+M     16.0  30.625000  6.407027  20.0  25.5  31.5  35.25  43.0
+Reading hypnograms: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 29/29 [00:02<00:00, 10.08it/s]
+  stage  onset  duration  epoch  subject
+0     W    0.0      30.0      0  EPCTL01
+1     W   30.0      30.0      1  EPCTL01
+2    N1   60.0      30.0      2  EPCTL01
+3    N1   90.0      30.0      3  EPCTL01
+4    N1  120.0      30.0      4  EPCTL01
+All labels: <StringArray>
+['W', 'N1', 'N2', 'N3', 'R', 'L', 'N/A']
+Length: 7, dtype: str
+Epoch durations: [30.]
+stage      L  N/A    W   N1   N2   N3    R
+subject                                   
+EPCTL01    6    0   46   74  471  185  176
+EPCTL02   56    0  195   84  492  176   70
+EPCTL03   82    0   56   66  305  207  127
+EPCTL04   28    0  228   95  214  124   74
+EPCTL05   27    0   47   71  309  170  132
+EPCTL06   33    0  147   77  374  154  134
+EPCTL07   89    0  113   96  397  181  104
+EPCTL08   87    4  125   83  334  165   79
+EPCTL09   36    0  159   97  414  103  137
+EPCTL10   70    0  251  101  271  215   43
+EPCTL11   19    0  135   51  298  216   74
+EPCTL12   35    0  165   74  254  174   81
+EPCTL13   96    0  169   43  365  160   92
+EPCTL14   46    0   80   61  297  195   95
+EPCTL15   26    0  137   69  311  149   64
+EPCTL16   91    0   35  114  388  117  166
+EPCTL17   16    0  128   47  509  158   69
+EPCTL18  320    0  275   41  137   97   36
+EPCTL19   47    0  223  133  285  135  138
+EPCTL20   17    0   69   94  472  149  140
+EPCTL21   28    0   90   73  375  192  101
+EPCTL22   30    0   88  106  421  140  144
+EPCTL23  130    0  222  104  300  122   80
+EPCTL24   44    0  162  123  438  108  105
+EPCTL25  126    0  299   90  254  108  107
+EPCTL26  159    0  251  119  292  128  102
+EPCTL27   19    0  264  103  238  137  153
+EPCTL28  169    0   66   46  385  109  102
+EPCTL29   18    0  213   71  274  176  100
+Scored epochs per stage (all subjects):
+       epochs  share_%
+stage                 
+W        4438     18.3
+N1       2406      9.9
+N2       9874     40.8
+N3       4450     18.4
+R        3025     12.5
+subject   TST  TST_hypno  TST_diff
+EPCTL01 453.0      453.0       0.0
+EPCTL02 411.0      411.0       0.0
+EPCTL03 352.5      352.5       0.0
+EPCTL04 253.5      253.5       0.0
+EPCTL05 341.0      341.0       0.0
+EPCTL06 369.5      369.5       0.0
+EPCTL07 389.0      389.0       0.0
+EPCTL08 330.5      330.5       0.0
+EPCTL09 375.5      375.5       0.0
+EPCTL10 315.0      315.0       0.0
+EPCTL11 319.5      319.5       0.0
+EPCTL12 291.5      291.5       0.0
+EPCTL13 330.0      330.0       0.0
+EPCTL14 324.0      324.0       0.0
+EPCTL15 296.5      296.5       0.0
+EPCTL16 392.5      392.5       0.0
+EPCTL17 391.5      391.5       0.0
+EPCTL18 155.5      155.5       0.0
+EPCTL19 345.5      345.5       0.0
+EPCTL20 427.5      427.5       0.0
+EPCTL21 370.5      370.5       0.0
+EPCTL22 405.5      405.5       0.0
+EPCTL23 303.0      303.0       0.0
+EPCTL24 387.0      387.0       0.0
+EPCTL25 279.5      279.5       0.0
+EPCTL26 320.5      320.5       0.0
+EPCTL27 315.5      315.5       0.0
+EPCTL28 321.5      321.0      -0.5
+EPCTL29 310.5      310.5       0.0
+Reading EDF headers: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 29/29 [00:00<00:00, 179.34it/s]
+                            edf_file n_channels   fs_Hz duration_h hypno_h    units
+EPCTL01  EPCTL01/EPCTL01 - fixed.edf         93  1000.0       7.98    7.98  [?, uV]
+EPCTL02          EPCTL02/EPCTL02.edf         93  1000.0       8.94    8.94  [?, uV]
+EPCTL03          EPCTL03/EPCTL03.edf         93  1000.0       7.03    7.03  [?, uV]
+EPCTL04          EPCTL04/EPCTL04.edf         93  1000.0       6.35    6.36  [?, uV]
+EPCTL05          EPCTL05/EPCTL05.edf         93  1000.0        6.3     6.3  [?, uV]
+EPCTL06          EPCTL06/EPCTL06.edf         93  1000.0       7.66    7.66  [?, uV]
+EPCTL07          EPCTL07/EPCTL07.edf         93  1000.0       8.16    8.17  [?, uV]
+EPCTL08          EPCTL08/EPCTL08.edf         93  1000.0       7.31    7.31  [?, uV]
+EPCTL09          EPCTL09/EPCTL09.edf         93  1000.0       7.88    7.88  [?, uV]
+EPCTL10          EPCTL10/EPCTL10.edf         93  1000.0       7.92    7.92  [?, uV]
+EPCTL11          EPCTL11/EPCTL11.edf         93  1000.0        6.6    6.61  [?, uV]
+EPCTL12          EPCTL12/EPCTL12.edf         93  1000.0       6.52    6.53  [?, uV]
+EPCTL13          EPCTL13/EPCTL13.edf         93  1000.0       7.71    7.71  [?, uV]
+EPCTL14          EPCTL14/EPCTL14.edf         93  1000.0       6.45    6.45  [?, uV]
+EPCTL15          EPCTL15/EPCTL15.edf         93  1000.0       6.29     6.3  [?, uV]
+EPCTL16          EPCTL16/EPCTL16.edf         93  1000.0       7.59    7.59  [?, uV]
+EPCTL17          EPCTL17/EPCTL17.edf         93  1000.0       7.72    7.72  [?, uV]
+EPCTL18          EPCTL18/EPCTL18.edf         93  1000.0       7.55    7.55  [?, uV]
+EPCTL19          EPCTL19/EPCTL19.edf         93  1000.0        8.0    8.01  [?, uV]
+EPCTL20          EPCTL20/EPCTL20.edf         93  1000.0       7.83    7.84  [?, uV]
+EPCTL21          EPCTL21/EPCTL21.edf         93  1000.0       7.16    7.16  [?, uV]
+EPCTL22          EPCTL22/EPCTL22.edf         93  1000.0       7.74    7.74  [?, uV]
+EPCTL23          EPCTL23/EPCTL23.edf         93  1000.0       7.98    7.98  [?, uV]
+EPCTL24          EPCTL24/EPCTL24.edf         93  1000.0       8.16    8.17  [?, uV]
+EPCTL25          EPCTL25/EPCTL25.edf         93  1000.0        8.2     8.2  [?, uV]
+EPCTL26          EPCTL26/EPCTL26.edf         93  1000.0       8.75    8.76  [?, uV]
+EPCTL27          EPCTL27/EPCTL27.edf         93  1000.0       7.61    7.62  [?, uV]
+EPCTL28          EPCTL28/EPCTL28.edf         93  1000.0       7.31    7.31  [?, uV]
+EPCTL29          EPCTL29/EPCTL29.edf         93  1000.0        7.1     7.1  [?, uV]
+Electrodes in position file: 83
+Channels in all recordings: 93 / 93
+Raw label variants: ['Fp1', 'Fp1-Ref']
+Non-EEG (PSG) channels: ['ChEMG1', 'ChEMG2', 'RLEG-', 'RLEG+', 'LLEG-', 'LLEG+', 'ECG1', 'EOG1', 'ECG2', 'EOG2']
+subject  epochs_art  epochs_visnum  epochs_hypno  stage_agreement  clean_%
+EPCTL01         957            958           958            1.000     99.3
+EPCTL02        1072           1073          1073            1.000     94.8
+EPCTL03         843            843           843            1.000     89.9
+EPCTL04         762            763           763            1.000     96.0
+EPCTL05         762            756           756            1.000     95.2
+EPCTL06         919            894           919            0.249     88.8
+EPCTL07         979            980           980            1.000     90.9
+EPCTL08         877            873           877            0.726     66.3
+EPCTL09         945            946           946            1.000     96.1
+EPCTL10         950            951           951            0.691     92.7
+EPCTL11         791            793           793            1.000     97.6
+EPCTL12         782            783           783            1.000     95.4
+EPCTL13         925            925           925            1.000     89.4
+EPCTL14         773            774           774            1.000     94.1
+EPCTL15         755            756           756            1.000     96.5
+EPCTL16         910            911           911            0.779     90.0
+EPCTL17         926            927           927            1.000     98.3
+EPCTL18         905            906           906            1.000     64.4
+EPCTL19         960            961           961            1.000     95.1
+EPCTL20         940            941           941            1.000     98.2
+EPCTL21         859            859           859            1.000     96.6
+EPCTL22         928            929           929            1.000     96.4
+EPCTL23         957            958           958            1.000     86.3
+EPCTL24         979            980           980            1.000     94.7
+EPCTL25         983            984           984            1.000     87.2
+EPCTL26        1050           1051          1051            1.000     84.8
+EPCTL27         913            914           914            1.000     98.0
+EPCTL28         876            877           877            1.000     80.8
+EPCTL29         851            852           852            1.000     97.9
+Subjects with stage agreement < 95 %: ['EPCTL06', 'EPCTL08', 'EPCTL10', 'EPCTL16']
+{'EPCTL05': 'C:\\Users\\anika\\OneDrive\\Desktop\\ZHAW_Master\\Advanced_Deep_Learning\\adl-semester-project\\data\\EPCTL05/EPCTL05.edf', 'EPCTL20': 'C:\\Users\\anika\\OneDrive\\Desktop\\ZHAW_Master\\Advanced_Deep_Learning\\adl-semester-project\\data\\EPCTL20/EPCTL20.edf', 'EPCTL22': 'C:\\Users\\anika\\OneDrive\\Desktop\\ZHAW_Master\\Advanced_Deep_Learning\\adl-semester-project\\data\\EPCTL22/EPCTL22.edf'}
+EPCTL05 <RawEDF | EPCTL05.edf, 93 x 22673000 (22673.0 s), ~74 KiB, data not loaded>
+EPCTL20 <RawEDF | EPCTL20.edf, 93 x 28204000 (28204.0 s), ~74 KiB, data not loaded>
+EPCTL22 <RawEDF | EPCTL22.edf, 93 x 27851000 (27851.0 s), ~74 KiB, data not loaded>
+uV    85
+?      8
+Name: count, dtype: int64
+<Info | 8 non-empty values
+ bads: []
+ ch_names: Fp1, Fp2, F3, F4, C3, C4, P3, P4, O1, O2, F7, F8, T3, T4, T5, ...
+ chs: 83 EEG, 6 EMG, 2 EOG, 2 ECG
+ custom_ref_applied: False
+ highpass: 0.0 Hz
+ lowpass: 500.0 Hz
+ meas_date: 2023-12-20 16:57:48 UTC
+ nchan: 93
+ projs: []
+ sfreq: 1000.0 Hz
+ subject_info: <subject_info | his_id: X, sex: 0, last_name: X>
+>
+eeg    83
+emg     6
+eog     2
+ecg     2
+Name: count, dtype: int64
+EPCTL05 {'psd': (729, 93, 179), 'std': (729, 93), 'freqs': (179,), 'stage': (729,), 'epoch': (729,), 'ch_names': (93,)}
+EPCTL20 {'psd': (924, 93, 179), 'std': (924, 93), 'freqs': (179,), 'stage': (924,), 'epoch': (924,), 'ch_names': (93,)}
+EPCTL22 {'psd': (899, 93, 179), 'std': (899, 93), 'freqs': (179,), 'stage': (899,), 'epoch': (899,), 'ch_names': (93,)}
+EPCTL05 epochs: 729 | clean on C3: 729 | {'W': 47, 'N1': 71, 'N2': 309, 'N3': 170, 'R': 132}
+EPCTL20 epochs: 924 | clean on C3: 924 | {'W': 69, 'N1': 94, 'N2': 472, 'N3': 149, 'R': 140}
+EPCTL22 epochs: 899 | clean on C3: 899 | {'W': 88, 'N1': 106, 'N2': 421, 'N3': 140, 'R': 144}
+======================================================================
+SUMMARY
+======================================================================
+Subjects: 29 ({'F': 13, 'M': 16}), age 20-44 years
+Channels: 83 EEG + 10 PSG (ChEMG1, ChEMG2, RLEG-, RLEG+, LLEG-, LLEG+, ECG1, EOG1, ECG2, EOG2), fs = 1000 Hz
+Scored 30 s epochs (W/N1/N2/N3/R): 24193
+Class shares [%]: {'W': 18.3, 'N1': 9.9, 'N2': 40.8, 'N3': 18.4, 'R': 12.5}
+Clean channel-epochs (artifact matrix): 91.4 % on average
+Signal analysis based on: EPCTL05, EPCTL20, EPCTL22
+Features cached in: C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\data\features
+EPCTL01 (952, 60, 29, 8) | clean: 949 | {'W': 46, 'N1': 74, 'N2': 471, 'N3': 185, 'R': 176}
+EPCTL02 (1017, 60, 29, 8) | clean: 1017 | {'W': 195, 'N1': 84, 'N2': 492, 'N3': 176, 'R': 70}
+EPCTL03 (761, 60, 29, 8) | clean: 761 | {'W': 56, 'N1': 66, 'N2': 305, 'N3': 207, 'R': 127}
+EPCTL04 (735, 60, 29, 8) | clean: 731 | {'W': 228, 'N1': 95, 'N2': 214, 'N3': 124, 'R': 74}
+EPCTL05 (729, 60, 29, 8) | clean: 725 | {'W': 47, 'N1': 71, 'N2': 309, 'N3': 170, 'R': 132}
+EPCTL06 (886, 60, 29, 8) | clean: 886 | {'W': 147, 'N1': 77, 'N2': 374, 'N3': 154, 'R': 134}
+EPCTL07 (891, 60, 29, 8) | clean: 890 | {'W': 113, 'N1': 96, 'N2': 397, 'N3': 181, 'R': 104}
+EPCTL08 (786, 60, 29, 8) | clean: 786 | {'W': 125, 'N1': 83, 'N2': 334, 'N3': 165, 'R': 79}
+EPCTL09 (910, 60, 29, 8) | clean: 894 | {'W': 159, 'N1': 97, 'N2': 414, 'N3': 103, 'R': 137}
+EPCTL10 (881, 60, 29, 8) | clean: 881 | {'W': 251, 'N1': 101, 'N2': 271, 'N3': 215, 'R': 43}
+EPCTL11 (774, 60, 29, 8) | clean: 767 | {'W': 135, 'N1': 51, 'N2': 298, 'N3': 216, 'R': 74}
+EPCTL12 (748, 60, 29, 8) | clean: 746 | {'W': 165, 'N1': 74, 'N2': 254, 'N3': 174, 'R': 81}
+EPCTL13 (829, 60, 29, 8) | clean: 823 | {'W': 169, 'N1': 43, 'N2': 365, 'N3': 160, 'R': 92}
+EPCTL14 (728, 60, 29, 8) | clean: 727 | {'W': 80, 'N1': 61, 'N2': 297, 'N3': 195, 'R': 95}
+EPCTL15 (730, 60, 29, 8) | clean: 728 | {'W': 137, 'N1': 69, 'N2': 311, 'N3': 149, 'R': 64}
+EPCTL16 (820, 60, 29, 8) | clean: 820 | {'W': 35, 'N1': 114, 'N2': 388, 'N3': 117, 'R': 166}
+EPCTL17 (911, 60, 29, 8) | clean: 911 | {'W': 128, 'N1': 47, 'N2': 509, 'N3': 158, 'R': 69}
+EPCTL18 (586, 60, 29, 8) | clean: 582 | {'W': 275, 'N1': 41, 'N2': 137, 'N3': 97, 'R': 36}
+EPCTL19 (914, 60, 29, 8) | clean: 905 | {'W': 223, 'N1': 133, 'N2': 285, 'N3': 135, 'R': 138}
+EPCTL20 (924, 60, 29, 8) | clean: 922 | {'W': 69, 'N1': 94, 'N2': 472, 'N3': 149, 'R': 140}
+EPCTL21 (831, 60, 29, 8) | clean: 831 | {'W': 90, 'N1': 73, 'N2': 375, 'N3': 192, 'R': 101}
+EPCTL22 (899, 60, 29, 8) | clean: 899 | {'W': 88, 'N1': 106, 'N2': 421, 'N3': 140, 'R': 144}
+EPCTL23 (828, 60, 29, 8) | clean: 827 | {'W': 222, 'N1': 104, 'N2': 300, 'N3': 122, 'R': 80}
+EPCTL24 (936, 60, 29, 8) | clean: 936 | {'W': 162, 'N1': 123, 'N2': 438, 'N3': 108, 'R': 105}
+EPCTL25 (858, 60, 29, 8) | clean: 856 | {'W': 299, 'N1': 90, 'N2': 254, 'N3': 108, 'R': 107}
+EPCTL26 (892, 60, 29, 8) | clean: 773 | {'W': 251, 'N1': 119, 'N2': 292, 'N3': 128, 'R': 102}
+EPCTL27 (895, 60, 29, 8) | clean: 882 | {'W': 264, 'N1': 103, 'N2': 238, 'N3': 137, 'R': 153}
+EPCTL28 (708, 60, 29, 8) | clean: 708 | {'W': 66, 'N1': 46, 'N2': 385, 'N3': 109, 'R': 102}
+EPCTL29 (834, 60, 29, 8) | clean: 810 | {'W': 213, 'N1': 71, 'N2': 274, 'N3': 176, 'R': 100}
+Subjects with spectrograms: 29 / 29
+Input shape per epoch (freqs, times, channels): (60, 29, 8)
+{
+  "test": [
+    "EPCTL02",
+    "EPCTL04",
+    "EPCTL12",
+    "EPCTL22",
+    "EPCTL24"
+  ],
+  "val": [
+    "EPCTL06",
+    "EPCTL07",
+    "EPCTL15",
+    "EPCTL25"
+  ],
+  "train": [
+    "EPCTL01",
+    "EPCTL03",
+    "EPCTL05",
+    "EPCTL08",
+    "EPCTL09",
+    "EPCTL10",
+    "EPCTL11",
+    "EPCTL13",
+    "EPCTL14",
+    "EPCTL16",
+    "EPCTL17",
+    "EPCTL18",
+    "EPCTL19",
+    "EPCTL20",
+    "EPCTL21",
+    "EPCTL23",
+    "EPCTL26",
+    "EPCTL27",
+    "EPCTL28",
+    "EPCTL29"
+  ]
+}
+train: X (16493, 60, 29, 8) |  {'W': np.int64(2904), 'N1': np.int64(1592), 'N2': np.int64(6719), 'N3': np.int64(3136), 'R': np.int64(2142)}
+val  : X (3365, 60, 29, 8) |  {'W': np.int64(696), 'N1': np.int64(332), 'N2': np.int64(1336), 'N3': np.int64(592), 'R': np.int64(409)}
+test : X (4335, 60, 29, 8) |  {'W': np.int64(838), 'N1': np.int64(482), 'N2': np.int64(1819), 'N3': np.int64(722), 'R': np.int64(474)}
+Class weights: {'W': np.float64(1.14), 'N1': np.float64(2.07), 'N2': np.float64(0.49), 'N3': np.float64(1.05), 'R': np.float64(1.54)}
+WARNING:tensorflow:From C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\backend.py:873: The name tf.get_default_graph is deprecated. Please use tf.compat.v1.get_default_graph instead.
+
+WARNING:tensorflow:From C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\layers\pooling\max_pooling2d.py:161: The name tf.nn.max_pool is deprecated. Please use tf.nn.max_pool2d instead.
+
+I0000 00:00:1797090665.134707   37156 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+Model: "sequential"
+_________________________________________________________________
+ Layer (type)                Output Shape              Param #   
+=================================================================
+ conv2d (Conv2D)             (None, 60, 29, 8)         584       
+                                                                 
+ conv2d_1 (Conv2D)           (None, 60, 29, 8)         584       
+                                                                 
+ max_pooling2d (MaxPooling2  (None, 30, 14, 8)         0         
+ D)                                                              
+                                                                 
+ conv2d_2 (Conv2D)           (None, 30, 14, 16)        1168      
+                                                                 
+ conv2d_3 (Conv2D)           (None, 30, 14, 16)        2320      
+                                                                 
+ max_pooling2d_1 (MaxPoolin  (None, 15, 7, 16)         0         
+ g2D)                                                            
+                                                                 
+ flatten (Flatten)           (None, 1680)              0         
+                                                                 
+ dense (Dense)               (None, 100)               168100    
+                                                                 
+ dropout (Dropout)           (None, 100)               0         
+                                                                 
+ dense_1 (Dense)             (None, 100)               10100     
+                                                                 
+ dropout_1 (Dropout)         (None, 100)               0         
+                                                                 
+ dense_2 (Dense)             (None, 5)                 505       
+                                                                 
+=================================================================
+Total params: 183361 (716.25 KB)
+Trainable params: 183361 (716.25 KB)
+Non-trainable params: 0 (0.00 Byte)
+_________________________________________________________________
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:99: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  loc = add_variable_fn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:109: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  untransformed_scale = add_variable_fn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\initializers\initializers.py:121: UserWarning: The initializer RandomNormal is unseeded and being called multiple times, which will return identical values each time (even if the initializer is unseeded). Please update your code to provide a seed to the initializer, or avoid using the same initializer instance more than once.
+  warnings.warn(
+Model: "sequential_1"
+_________________________________________________________________
+ Layer (type)                Output Shape              Param #   
+=================================================================
+ conv2d_flipout (Conv2DFlip  (None, 60, 29, 8)         1160      
+ out)                                                            
+                                                                 
+ conv2d_flipout_1 (Conv2DFl  (None, 60, 29, 8)         1160      
+ ipout)                                                          
+                                                                 
+ max_pooling2d_2 (MaxPoolin  (None, 30, 14, 8)         0         
+ g2D)                                                            
+                                                                 
+ conv2d_flipout_2 (Conv2DFl  (None, 30, 14, 16)        2320      
+ ipout)                                                          
+                                                                 
+ conv2d_flipout_3 (Conv2DFl  (None, 30, 14, 16)        4624      
+ ipout)                                                          
+                                                                 
+ max_pooling2d_3 (MaxPoolin  (None, 15, 7, 16)         0         
+ g2D)                                                            
+                                                                 
+ flatten_1 (Flatten)         (None, 1680)              0         
+                                                                 
+ dense_flipout (DenseFlipou  (None, 100)               336100    
+ t)                                                              
+                                                                 
+ dense_flipout_1 (DenseFlip  (None, 100)               20100     
+ out)                                                            
+                                                                 
+ dense_flipout_2 (DenseFlip  (None, 5)                 1005      
+ out)                                                            
+                                                                 
+=================================================================
+Total params: 366469 (1.40 MB)
+Trainable params: 366469 (1.40 MB)
+Non-trainable params: 0 (0.00 Byte)
+_________________________________________________________________
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 29 variables. 
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 29 variables. 
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 29 variables. 
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 29 variables. 
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 29 variables. 
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:99: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  loc = add_variable_fn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\initializers\initializers.py:121: UserWarning: The initializer RandomNormal is unseeded and being called multiple times, which will return identical values each time (even if the initializer is unseeded). Please update your code to provide a seed to the initializer, or avoid using the same initializer instance more than once.
+  warnings.warn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:109: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  untransformed_scale = add_variable_fn(
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 43 variables. 
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:99: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  loc = add_variable_fn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\initializers\initializers.py:121: UserWarning: The initializer RandomNormal is unseeded and being called multiple times, which will return identical values each time (even if the initializer is unseeded). Please update your code to provide a seed to the initializer, or avoid using the same initializer instance more than once.
+  warnings.warn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:109: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  untransformed_scale = add_variable_fn(
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 43 variables. 
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:99: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  loc = add_variable_fn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\initializers\initializers.py:121: UserWarning: The initializer RandomNormal is unseeded and being called multiple times, which will return identical values each time (even if the initializer is unseeded). Please update your code to provide a seed to the initializer, or avoid using the same initializer instance more than once.
+  warnings.warn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:109: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  untransformed_scale = add_variable_fn(
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 43 variables. 
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:99: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  loc = add_variable_fn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\initializers\initializers.py:121: UserWarning: The initializer RandomNormal is unseeded and being called multiple times, which will return identical values each time (even if the initializer is unseeded). Please update your code to provide a seed to the initializer, or avoid using the same initializer instance more than once.
+  warnings.warn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:109: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  untransformed_scale = add_variable_fn(
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 43 variables. 
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:99: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  loc = add_variable_fn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\initializers\initializers.py:121: UserWarning: The initializer RandomNormal is unseeded and being called multiple times, which will return identical values each time (even if the initializer is unseeded). Please update your code to provide a seed to the initializer, or avoid using the same initializer instance more than once.
+  warnings.warn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:109: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  untransformed_scale = add_variable_fn(
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 43 variables. 
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:99: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  loc = add_variable_fn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\initializers\initializers.py:121: UserWarning: The initializer RandomNormal is unseeded and being called multiple times, which will return identical values each time (even if the initializer is unseeded). Please update your code to provide a seed to the initializer, or avoid using the same initializer instance more than once.
+  warnings.warn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:109: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  untransformed_scale = add_variable_fn(
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 43 variables. 
+   model     lr  filters dense dropout  epochs  val_acc  val_macro_f1  val_kappa kl_scale
+baseline  0.001  (8, 16)   100     0.5      11    0.818         0.788      0.760      NaN
+baseline 0.0003  (8, 16)   100     0.5      24    0.815         0.780      0.756      NaN
+baseline  0.001 (16, 32)   100     0.5      14    0.796         0.768      0.732      NaN
+baseline  0.001  (8, 16)   200     0.5      12    0.811         0.779      0.751      NaN
+baseline  0.001  (8, 16)   100     0.3      12    0.799         0.766      0.736      NaN
+bayesian  0.001  (8, 16)   100     NaN     100    0.794         0.762      0.730      1.0
+bayesian 0.0003  (8, 16)   100     NaN     100    0.798         0.770      0.736      1.0
+bayesian  0.001 (16, 32)   100     NaN     100    0.793         0.770      0.731      1.0
+bayesian  0.001  (8, 16)   200     NaN     100    0.793         0.759      0.729      1.0
+bayesian  0.001  (8, 16)   100     NaN      44    0.804         0.756      0.741      0.1
+bayesian 0.0003 (16, 32)   100     NaN     100    0.807         0.782      0.747      1.0
+Selected baseline: cnn_baseline_f8-16_k3_d100_lr0.001_bs128_do0.5
+Selected bayesian: cnn_bayesian_f16-32_k3_d100_lr0.0003_bs128_kl1
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 29 variables. 
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:99: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  loc = add_variable_fn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\initializers\initializers.py:121: UserWarning: The initializer RandomNormal is unseeded and being called multiple times, which will return identical values each time (even if the initializer is unseeded). Please update your code to provide a seed to the initializer, or avoid using the same initializer instance more than once.
+  warnings.warn(
+C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tensorflow_probability\python\layers\util.py:109: UserWarning: `layer.add_variable` is deprecated and will be removed in a future version. Please use the `layer.add_weight()` method instead.
+  untransformed_scale = add_variable_fn(
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 43 variables. 
+MC sampling: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 50/50 [04:13<00:00,  5.07s/it]
+                 CNN baseline  Bayesian CNN
+accuracy                0.822         0.821
+macro F1                0.794         0.797
+Cohen kappa             0.761         0.762
+NLL                     0.458         0.473
+entropy correct         0.612         0.719
+entropy wrong           1.285         1.297
+Model: "model"
+__________________________________________________________________________________________________
+ Layer (type)                Output Shape                 Param #   Connected to                  
+==================================================================================================
+ input_1 (InputLayer)        [(None, 29, 480)]            0         []                            
+                                                                                                  
+ dense_21 (Dense)            (None, 29, 64)               30784     ['input_1[0][0]']             
+                                                                                                  
+ positional_embedding (Posi  (None, 29, 64)               1856      ['dense_21[0][0]']            
+ tionalEmbedding)                                                                                 
+                                                                                                  
+ dropout_14 (Dropout)        (None, 29, 64)               0         ['positional_embedding[0][0]']
+                                                                                                  
+ multi_head_attention (Mult  (None, 29, 64)               16640     ['dropout_14[0][0]',          
+ iHeadAttention)                                                     'dropout_14[0][0]']          
+                                                                                                  
+ dropout_15 (Dropout)        (None, 29, 64)               0         ['multi_head_attention[0][0]']
+                                                                                                  
+ tf.__operators__.add (TFOp  (None, 29, 64)               0         ['dropout_14[0][0]',          
+ Lambda)                                                             'dropout_15[0][0]']          
+                                                                                                  
+ layer_normalization (Layer  (None, 29, 64)               128       ['tf.__operators__.add[0][0]']
+ Normalization)                                                                                   
+                                                                                                  
+ dense_22 (Dense)            (None, 29, 128)              8320      ['layer_normalization[0][0]'] 
+                                                                                                  
+ dense_23 (Dense)            (None, 29, 64)               8256      ['dense_22[0][0]']            
+                                                                                                  
+ dropout_16 (Dropout)        (None, 29, 64)               0         ['dense_23[0][0]']            
+                                                                                                  
+ tf.__operators__.add_1 (TF  (None, 29, 64)               0         ['layer_normalization[0][0]', 
+ OpLambda)                                                           'dropout_16[0][0]']          
+                                                                                                  
+ layer_normalization_1 (Lay  (None, 29, 64)               128       ['tf.__operators__.add_1[0][0]
+ erNormalization)                                                   ']                            
+                                                                                                  
+ multi_head_attention_1 (Mu  (None, 29, 64)               16640     ['layer_normalization_1[0][0]'
+ ltiHeadAttention)                                                  , 'layer_normalization_1[0][0]
+                                                                    ']                            
+                                                                                                  
+ dropout_17 (Dropout)        (None, 29, 64)               0         ['multi_head_attention_1[0][0]
+                                                                    ']                            
+                                                                                                  
+ tf.__operators__.add_2 (TF  (None, 29, 64)               0         ['layer_normalization_1[0][0]'
+ OpLambda)                                                          , 'dropout_17[0][0]']         
+                                                                                                  
+ layer_normalization_2 (Lay  (None, 29, 64)               128       ['tf.__operators__.add_2[0][0]
+ erNormalization)                                                   ']                            
+                                                                                                  
+ dense_24 (Dense)            (None, 29, 128)              8320      ['layer_normalization_2[0][0]'
+                                                                    ]                             
+                                                                                                  
+ dense_25 (Dense)            (None, 29, 64)               8256      ['dense_24[0][0]']            
+                                                                                                  
+ dropout_18 (Dropout)        (None, 29, 64)               0         ['dense_25[0][0]']            
+                                                                                                  
+ tf.__operators__.add_3 (TF  (None, 29, 64)               0         ['layer_normalization_2[0][0]'
+ OpLambda)                                                          , 'dropout_18[0][0]']         
+                                                                                                  
+ layer_normalization_3 (Lay  (None, 29, 64)               128       ['tf.__operators__.add_3[0][0]
+ erNormalization)                                                   ']                            
+                                                                                                  
+ global_average_pooling1d (  (None, 64)                   0         ['layer_normalization_3[0][0]'
+ GlobalAveragePooling1D)                                            ]                             
+                                                                                                  
+ dense_26 (Dense)            (None, 5)                    325       ['global_average_pooling1d[0][
+                                                                    0]']                          
+                                                                                                  
+==================================================================================================
+Total params: 99909 (390.27 KB)
+Trainable params: 99909 (390.27 KB)
+Non-trainable params: 0 (0.00 Byte)
+__________________________________________________________________________________________________
+Training transformer_d64_h4_L2_ff128_do0.1_lr0.001_bs128 ...
+Epoch 1/100
+WARNING:tensorflow:From C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\utils\tf_utils.py:492: The name tf.ragged.RaggedTensorValue is deprecated. Please use tf.compat.v1.ragged.RaggedTensorValue instead.
+
+WARNING:tensorflow:From C:\Users\anika\OneDrive\Desktop\ZHAW_Master\Advanced_Deep_Learning\adl-semester-project\.venv\Lib\site-packages\tf_keras\src\utils\tf_utils.py:492: The name tf.ragged.RaggedTensorValue is deprecated. Please use tf.compat.v1.ragged.RaggedTensorValue instead.
+
+W0000 00:00:1797091231.589077   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091220539274800 in buffer 'PrefetchDataset' sat unconsumed for 11.0492 seconds!
+129/129 - 33s - loss: 0.6150 - accuracy: 0.7838 - val_loss: 0.4705 - val_accuracy: 0.8131 - 33s/epoch - 259ms/step
+Epoch 2/100
+W0000 00:00:1797091253.993393   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091231601588200 in buffer 'PrefetchDataset' sat unconsumed for 22.3904 seconds!
+129/129 - 21s - loss: 0.4855 - accuracy: 0.8277 - val_loss: 0.5466 - val_accuracy: 0.7935 - 21s/epoch - 165ms/step
+Epoch 3/100
+W0000 00:00:1797091275.992403   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091254095922100 in buffer 'PrefetchDataset' sat unconsumed for 21.8945 seconds!
+129/129 - 19s - loss: 0.4380 - accuracy: 0.8433 - val_loss: 0.5178 - val_accuracy: 0.7997 - 19s/epoch - 147ms/step
+Epoch 4/100
+W0000 00:00:1797091291.332936   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091275995087000 in buffer 'PrefetchDataset' sat unconsumed for 15.3368 seconds!
+129/129 - 15s - loss: 0.4099 - accuracy: 0.8474 - val_loss: 0.5250 - val_accuracy: 0.7947 - 15s/epoch - 119ms/step
+Epoch 5/100
+W0000 00:00:1797091307.443243   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091291334108200 in buffer 'PrefetchDataset' sat unconsumed for 16.1086 seconds!
+129/129 - 16s - loss: 0.3775 - accuracy: 0.8583 - val_loss: 0.4801 - val_accuracy: 0.8015 - 16s/epoch - 123ms/step
+Epoch 6/100
+W0000 00:00:1797091321.337532   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091307444612200 in buffer 'PrefetchDataset' sat unconsumed for 13.8923 seconds!
+129/129 - 13s - loss: 0.3553 - accuracy: 0.8611 - val_loss: 0.4944 - val_accuracy: 0.8137 - 13s/epoch - 100ms/step
+Epoch 7/100
+W0000 00:00:1797091332.901152   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091321339242100 in buffer 'PrefetchDataset' sat unconsumed for 11.5613 seconds!
+129/129 - 12s - loss: 0.3227 - accuracy: 0.8763 - val_loss: 0.4614 - val_accuracy: 0.8273 - 12s/epoch - 90ms/step
+Epoch 8/100
+W0000 00:00:1797091345.207108   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091332904723800 in buffer 'PrefetchDataset' sat unconsumed for 12.3019 seconds!
+129/129 - 14s - loss: 0.2998 - accuracy: 0.8833 - val_loss: 0.5715 - val_accuracy: 0.7899 - 14s/epoch - 105ms/step
+Epoch 9/100
+W0000 00:00:1797091362.360615   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091345212123900 in buffer 'PrefetchDataset' sat unconsumed for 17.1479 seconds!
+129/129 - 16s - loss: 0.2766 - accuracy: 0.8918 - val_loss: 0.6761 - val_accuracy: 0.7459 - 16s/epoch - 126ms/step
+Epoch 10/100
+W0000 00:00:1797091377.226341   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091362365440700 in buffer 'PrefetchDataset' sat unconsumed for 14.8602 seconds!
+129/129 - 16s - loss: 0.2472 - accuracy: 0.8978 - val_loss: 0.5842 - val_accuracy: 0.8003 - 16s/epoch - 122ms/step
+Epoch 11/100
+W0000 00:00:1797091391.747945   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091377243417900 in buffer 'PrefetchDataset' sat unconsumed for 14.5036 seconds!
+129/129 - 13s - loss: 0.2307 - accuracy: 0.9063 - val_loss: 0.5425 - val_accuracy: 0.8190 - 13s/epoch - 102ms/step
+Epoch 12/100
+W0000 00:00:1797091403.517688   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091391749623100 in buffer 'PrefetchDataset' sat unconsumed for 11.767 seconds!
+129/129 - 12s - loss: 0.2046 - accuracy: 0.9151 - val_loss: 0.5715 - val_accuracy: 0.8166 - 12s/epoch - 94ms/step
+Epoch 13/100
+W0000 00:00:1797091414.630478   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091403520036800 in buffer 'PrefetchDataset' sat unconsumed for 11.1098 seconds!
+129/129 - 11s - loss: 0.1898 - accuracy: 0.9237 - val_loss: 0.6243 - val_accuracy: 0.8015 - 11s/epoch - 82ms/step
+Epoch 14/100
+W0000 00:00:1797091424.997275   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091414630903900 in buffer 'PrefetchDataset' sat unconsumed for 10.365 seconds!
+129/129 - 11s - loss: 0.1846 - accuracy: 0.9231 - val_loss: 0.6769 - val_accuracy: 0.7976 - 11s/epoch - 82ms/step
+Epoch 15/100
+W0000 00:00:1797091438.368660   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091425004633400 in buffer 'PrefetchDataset' sat unconsumed for 13.3632 seconds!
+129/129 - 13s - loss: 0.1762 - accuracy: 0.9255 - val_loss: 0.5900 - val_accuracy: 0.8267 - 13s/epoch - 103ms/step
+Epoch 16/100
+W0000 00:00:1797091448.399062   11892 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091438380410300 in buffer 'PrefetchDataset' sat unconsumed for 10.0181 seconds!
+129/129 - 10s - loss: 0.1590 - accuracy: 0.9335 - val_loss: 0.6813 - val_accuracy: 0.8110 - 10s/epoch - 78ms/step
+Epoch 17/100
+129/129 - 9s - loss: 0.1506 - accuracy: 0.9372 - val_loss: 0.7163 - val_accuracy: 0.7923 - 9s/epoch - 72ms/step
+Training transformer_d64_h4_L2_ff128_do0.1_lr0.0003_bs128 ...
+Epoch 1/100
+129/129 - 22s - loss: 0.7014 - accuracy: 0.7515 - val_loss: 0.5212 - val_accuracy: 0.7926 - 22s/epoch - 174ms/step
+Epoch 2/100
+W0000 00:00:1797091505.038392   12116 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091494730161400 in buffer 'PrefetchDataset' sat unconsumed for 10.3073 seconds!
+129/129 - 8s - loss: 0.5393 - accuracy: 0.8114 - val_loss: 0.5483 - val_accuracy: 0.7837 - 8s/epoch - 59ms/step
+Epoch 3/100
+129/129 - 7s - loss: 0.4946 - accuracy: 0.8284 - val_loss: 0.4618 - val_accuracy: 0.8184 - 7s/epoch - 56ms/step
+Epoch 4/100
+129/129 - 8s - loss: 0.4646 - accuracy: 0.8358 - val_loss: 0.4906 - val_accuracy: 0.8080 - 8s/epoch - 63ms/step
+Epoch 5/100
+129/129 - 7s - loss: 0.4398 - accuracy: 0.8447 - val_loss: 0.4718 - val_accuracy: 0.8152 - 7s/epoch - 55ms/step
+Epoch 6/100
+129/129 - 6s - loss: 0.4217 - accuracy: 0.8439 - val_loss: 0.4709 - val_accuracy: 0.8190 - 6s/epoch - 49ms/step
+Epoch 7/100
+129/129 - 6s - loss: 0.4080 - accuracy: 0.8520 - val_loss: 0.4692 - val_accuracy: 0.8205 - 6s/epoch - 49ms/step
+Epoch 8/100
+129/129 - 6s - loss: 0.3883 - accuracy: 0.8545 - val_loss: 0.4698 - val_accuracy: 0.8193 - 6s/epoch - 48ms/step
+Epoch 9/100
+129/129 - 6s - loss: 0.3759 - accuracy: 0.8602 - val_loss: 0.4860 - val_accuracy: 0.8074 - 6s/epoch - 48ms/step
+Epoch 10/100
+129/129 - 8s - loss: 0.3566 - accuracy: 0.8671 - val_loss: 0.5029 - val_accuracy: 0.8086 - 8s/epoch - 58ms/step
+Epoch 11/100
+129/129 - 8s - loss: 0.3436 - accuracy: 0.8718 - val_loss: 0.4987 - val_accuracy: 0.8101 - 8s/epoch - 63ms/step
+Epoch 12/100
+129/129 - 7s - loss: 0.3239 - accuracy: 0.8770 - val_loss: 0.4672 - val_accuracy: 0.8273 - 7s/epoch - 58ms/step
+Epoch 13/100
+129/129 - 8s - loss: 0.3116 - accuracy: 0.8823 - val_loss: 0.4634 - val_accuracy: 0.8262 - 8s/epoch - 63ms/step
+Training transformer_d128_h4_L2_ff128_do0.1_lr0.001_bs128 ...
+Epoch 1/100
+129/129 - 26s - loss: 0.6023 - accuracy: 0.7832 - val_loss: 0.4988 - val_accuracy: 0.8051 - 26s/epoch - 204ms/step
+Epoch 2/100
+W0000 00:00:1797091633.118680   35004 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091618046961200 in buffer 'PrefetchDataset' sat unconsumed for 15.0676 seconds!
+129/129 - 12s - loss: 0.4636 - accuracy: 0.8321 - val_loss: 0.5177 - val_accuracy: 0.8095 - 12s/epoch - 97ms/step
+Epoch 3/100
+W0000 00:00:1797091644.207777   35004 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091633123818100 in buffer 'PrefetchDataset' sat unconsumed for 11.0834 seconds!
+129/129 - 11s - loss: 0.4157 - accuracy: 0.8474 - val_loss: 0.5315 - val_accuracy: 0.7914 - 11s/epoch - 89ms/step
+Epoch 4/100
+W0000 00:00:1797091656.923208   35004 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091644209537500 in buffer 'PrefetchDataset' sat unconsumed for 12.713 seconds!
+129/129 - 13s - loss: 0.3855 - accuracy: 0.8553 - val_loss: 0.4999 - val_accuracy: 0.8095 - 13s/epoch - 100ms/step
+Epoch 5/100
+W0000 00:00:1797091676.006040   35004 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091656925852500 in buffer 'PrefetchDataset' sat unconsumed for 19.0797 seconds!
+129/129 - 22s - loss: 0.3456 - accuracy: 0.8669 - val_loss: 0.5444 - val_accuracy: 0.7837 - 22s/epoch - 169ms/step
+Epoch 6/100
+W0000 00:00:1797091700.311709   35004 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091676008537500 in buffer 'PrefetchDataset' sat unconsumed for 24.3027 seconds!
+129/129 - 25s - loss: 0.3069 - accuracy: 0.8795 - val_loss: 0.5745 - val_accuracy: 0.7949 - 25s/epoch - 194ms/step
+Epoch 7/100
+W0000 00:00:1797091727.539465   35004 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091700372525800 in buffer 'PrefetchDataset' sat unconsumed for 27.1664 seconds!
+129/129 - 27s - loss: 0.2940 - accuracy: 0.8821 - val_loss: 0.5341 - val_accuracy: 0.7929 - 27s/epoch - 210ms/step
+Epoch 8/100
+W0000 00:00:1797091750.099487   35004 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091727544602000 in buffer 'PrefetchDataset' sat unconsumed for 22.5544 seconds!
+129/129 - 19s - loss: 0.2506 - accuracy: 0.9003 - val_loss: 0.6248 - val_accuracy: 0.7816 - 19s/epoch - 150ms/step
+Epoch 9/100
+W0000 00:00:1797091763.073175   35004 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091750102157400 in buffer 'PrefetchDataset' sat unconsumed for 12.9704 seconds!
+129/129 - 12s - loss: 0.2347 - accuracy: 0.9068 - val_loss: 0.6481 - val_accuracy: 0.7721 - 12s/epoch - 96ms/step
+Epoch 10/100
+W0000 00:00:1797091781.628794   35004 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091763075290800 in buffer 'PrefetchDataset' sat unconsumed for 18.5529 seconds!
+129/129 - 21s - loss: 0.2202 - accuracy: 0.9113 - val_loss: 0.6410 - val_accuracy: 0.7783 - 21s/epoch - 163ms/step
+Epoch 11/100
+W0000 00:00:1797091803.276501   35004 prefetch_dataset_op.cc:476] SEVERE STARVATION: Element UID 1797091781671473000 in buffer 'PrefetchDataset' sat unconsumed for 21.6044 seconds!
+129/129 - 23s - loss: 0.2027 - accuracy: 0.9146 - val_loss: 0.5494 - val_accuracy: 0.8241 - 23s/epoch - 176ms/step
+Training transformer_d64_h4_L4_ff128_do0.1_lr0.001_bs128 …
+
+
+Epoch 17/100
+129/129 - 10s - loss: 0.2830 - accuracy: 0.8861 - val_loss: 0.6070 - val_accuracy: 0.7828 - 10s/epoch - 76ms/step
+                                             tag  epochs  val_acc  val_macro_f1  val_kappa
+ transformer_d64_h4_L2_ff128_do0.1_lr0.001_bs128      17    0.827         0.788      0.770
+transformer_d64_h4_L2_ff128_do0.1_lr0.0003_bs128      13    0.818         0.787      0.760
+transformer_d128_h4_L2_ff128_do0.1_lr0.001_bs128      11    0.805         0.787      0.747
+ transformer_d64_h4_L4_ff128_do0.1_lr0.001_bs128      16    0.829         0.796      0.775
+ transformer_d64_h4_L2_ff128_do0.3_lr0.001_bs128      17    0.834         0.797      0.780
+Selected transformer: transformer_d64_h4_L2_ff128_do0.3_lr0.001_bs128
+WARNING:absl:Skipping variable loading for optimizer 'Adam', because it has 1 variables whereas the saved optimizer has 75 variables. 
+                 CNN baseline  Bayesian CNN  Transformer  Transformer (MC dropout)
+accuracy                0.822         0.821        0.832                     0.831
+macro F1                0.794         0.797        0.799                     0.801
+Cohen kappa             0.761         0.762        0.775                     0.774
+NLL                     0.458         0.473        0.489                     0.449
+entropy correct         0.612         0.719        0.332                     0.466
+entropy wrong           1.285         1.297        0.868                     1.0392        0.775                     0.774
+NLL                     0.458         0.473        0.489                     0.449
+entropy correct         0.612         0.719        0.332                     0.466
+entropy wrong           1.285         1.297        0.868                     1.039
