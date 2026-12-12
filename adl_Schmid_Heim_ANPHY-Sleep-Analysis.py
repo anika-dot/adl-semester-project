@@ -1104,6 +1104,12 @@ p_vi_samples = np.stack([model_vi.predict(X_test, batch_size=512, verbose=0)
                          for _ in tqdm(range(T_MC), desc="MC sampling")])   # (T, N, K)
 p_vi = p_vi_samples.mean(axis=0)
 
+# Save the test predictions for the joint comparison (compare.py)
+os.makedirs(os.path.join(DATA_DIR, "predictions"), exist_ok=True)
+np.save(os.path.join(DATA_DIR, "predictions", "cnn_baseline.npy"), p_base)             # (N, 5)
+np.save(os.path.join(DATA_DIR, "predictions", "cnn_bayesian_samples.npy"), p_vi_samples)  # (T, N, 5)
+
+
 unc = {
     "CNN baseline": entropy(p_base),                 # total uncertainty (softmax only)
     "Bayesian CNN": entropy(p_vi),                   # total uncertainty (predictive)
