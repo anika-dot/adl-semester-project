@@ -1203,8 +1203,10 @@ TR_HPARAMS = {
     "num_layers": 2,      # number of stacked encoder blocks
     "d_ff": 128,          # hidden size of the feed-forward network
     "dropout": 0.1,
+    "attn_dropout": 0.1,
     "lr": 1e-3,
     "batch_size": 128,
+    "weight_decay": 1e-2, 
 }
 MAX_EPOCHS["transformer"] = 100
 PATIENCE["transformer"] = 10
@@ -1221,9 +1223,10 @@ class PositionalEmbedding(layers.Layer):
         return x + self.pos(tf.range(self.n_tokens))
 
 
-def encoder_block(x, d_model, num_heads, d_ff, dropout):
+def encoder_block(x, d_model, num_heads, d_ff, dropout, attn_dropout=0.1):
     # same structure as EncoderLayer: attention -> add & norm -> feed-forward -> add & norm
-    attn = layers.MultiHeadAttention(num_heads=num_heads, key_dim=d_model // num_heads)(x, x)
+    attn = layers.MultiHeadAttention(num_heads=num_heads, key_dim=d_model // num_heads,
+                                     dropout=attn_dropout)(x, x)
     x = layers.LayerNormalization()(x + layers.Dropout(dropout)(attn))
     ff = layers.Dense(d_ff, activation="relu")(x)   # every token is processed alone
     ff = layers.Dense(d_model)(ff)
@@ -1236,12 +1239,14 @@ def build_transformer(hp=TR_HPARAMS):
     x = PositionalEmbedding(N_TOKENS, hp["d_model"])(x)
     x = layers.Dropout(hp["dropout"])(x)
     for _ in range(hp["num_layers"]):
-        x = encoder_block(x, hp["d_model"], hp["num_heads"], hp["d_ff"], hp["dropout"])
+        x = encoder_block(x, hp["d_model"], hp["num_heads"], hp["d_ff"],
+                          hp["dropout"], hp["attn_dropout"])
     x = layers.GlobalAveragePooling1D()(x)                    # one vector per 30 s epoch
     out = layers.Dense(N_CLASSES, activation="softmax")(x)
     model = tf_keras.Model(inp, out)
     model.compile(loss="categorical_crossentropy",
-                  optimizer=tf_keras.optimizers.Adam(learning_rate=hp["lr"]),
+                  optimizer=tf_keras.optimizers.AdamW(learning_rate=hp["lr"],
+                                                      weight_decay=hp["weight_decay"]),
                   metrics=["accuracy"])
     return model
 
@@ -1251,7 +1256,8 @@ build_transformer().summary()
 
 def tr_tag(hp):
     return (f"transformer_d{hp['d_model']}_h{hp['num_heads']}_L{hp['num_layers']}"
-            f"_ff{hp['d_ff']}_do{hp['dropout']:g}_lr{hp['lr']:g}_bs{hp['batch_size']}")
+            f"_ff{hp['d_ff']}_do{hp['dropout']:g}_ad{hp['attn_dropout']:g}"
+            f"_wd{hp['weight_decay']:g}_lr{hp['lr']:g}_bs{hp['batch_size']}")
 
 
 def train_or_load_tr(hp):
@@ -1296,9 +1302,9 @@ def mc_predict(model, X, n_samples, batch_size=512):
 RUN_TR_SEARCH = True                      # False -> use TR_HPARAMS directly
 TR_SEARCH_SPACE = {
     "lr": [1e-3, 3e-4],
-    "d_model": [64, 128],
-    "num_layers": [2, 4],
-    "dropout": [0.1, 0.3],
+    "d_model": [32, 64], # older values were [64, 128]
+    "num_layers": [1, 2], # older values were [2, 4]
+    "dropout": [0.1, 0.3, 0.5], # older values were [0.1, 0.3]
 }
 best_tr_hp = dict(TR_HPARAMS)
 if RUN_TR_SEARCH:
