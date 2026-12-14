@@ -142,9 +142,9 @@ Selected configurations:
 | `adl_Schmid_Heim_ANPHY-Sleep-Analysis.py` | Complete pipeline: data exploration, preprocessing, training and evaluation |
 | `requirements.txt` | Python packages with tested versions |
 | `Plots/` | Figures created by the script |
-| `adl_Schmid_Heim_ANPHY-Sleep-Analysis_Presentation.pptx` | Project presentation |
+| `adl_Schmid_Heim_ANPHY-Sleep-Analysis_Presentation.pdf` | Project presentation |
 | `data/` | Created by the script, not in Git: spectrograms, data split and trained models |
 
 ## Reference
 
-Wei, X., Avigdor, T., Ho, A., et al. (2024). ANPHY-Sleep: an Open Sleep Database from Healthy Adults Using High-Density Scalp Electroencephalogram. *Scientific Data*, 11, 896. https://doi.org/10.1038/s41597-024-03722-1
+Wei, X., Avigdor, T., Ho, A., et al. (2024). ANPHY-Sleep: an Open Sleep Database from Healthy Adults Using High-Density Scalp Electroencephalogram. *Scientific Data*, 11, 896. https://www.nature.com/articles/s41597-024-03722-1
