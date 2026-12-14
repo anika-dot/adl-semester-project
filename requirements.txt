@@ -1,14 +1,18 @@
-# python=3.12
-numpy
-pandas
-scipy
-matplotlib
-scikit-learn
-mne
-h5py
-tqdm
-# Part 3 (models); tf-keras and tensorflow-probability must match the TensorFlow version
-tensorflow
-tf-keras
-tensorflow-probability
-setuptools          # provides 'distutils' on Python 3.12 (needed by tensorflow-probability)
+# Python 3.12 (tested with 3.12.10 on Windows, CPU)
+# Install: python -m pip install -r requirements.txt
+
+# Data loading, analysis and plots
+numpy==2.5.5
+pandas==3.1.1
+scipy==1.18.1
+matplotlib==3.11.2
+scikit-learn==1.9.1
+mne==1.13.2
+h5py==3.14.0                    # TensorFlow 2.22 requires h5py < 3.15
+tqdm==4.70.1
+
+# Models (CNN baseline, Bayesian CNN, Transformer)
+tensorflow==2.22.0
+tf_keras==2.22.0                # must match the TensorFlow version
+tensorflow-probability==0.25.0
+setuptools==84.2.1              # provides 'distutils' on Python 3.12 (needed by tensorflow-probability)
