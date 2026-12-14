@@ -255,8 +255,7 @@ check["TST_hypno"] = check[["N1_hypno", "N2_hypno", "N3_hypno", "R_hypno"]].sum(
 check["TST_diff"] = check["TST_hypno"] - check["TST"]
 print(check[["subject", "TST", "TST_hypno", "TST_diff"]].to_string(index=False))
 
-plt.figure(figsize=(14, 5))
-plt.subplot(1, 2, 1)
+plt.figure(figsize=(7, 5))
 plt.bar(STAGES, class_counts.values, width=0.6,
         color=[STAGE_COLORS[s] for s in STAGES])
 for i, v in enumerate(class_counts.values):
@@ -770,6 +769,7 @@ def build_dataset(subject_list, clean_only=False):
 # PART 4: SHARED DATA SPLIT: used by BOTH models (Bayesian CNN, Transformer)
 # ==========================================================================
 
+# %% 4.1 Split by subject
 # Split by SUBJECT (not by epoch): all epochs of one person are in exactly
 # one set, so the test score measures generalisation to new people.
 # The split and the datasets are saved to data/model_data/:
@@ -819,7 +819,7 @@ X_test, y_test = data["test"]
 
 # ======================= END OF SHARED DATA SPLIT ========================
 
-# %% 3.4 Sanity check: mean normalised spectrogram per sleep stage (C3, training set)
+# %% 4.2 Sanity check: mean normalised spectrogram per sleep stage (C3, training set)
 c3 = MODEL_CHANNELS.index("C3")
 plt.figure(figsize=(16, 3.5))
 for i, s in enumerate(STAGES):
@@ -841,7 +841,7 @@ plt.show()
 # PART 5: CNN baseline and Bayesian CNN
 # =============================================================================
 
-# %% 3.5 Models: CNN baseline and Bayesian CNN
+# %% 5.1 Models: CNN baseline and Bayesian CNN
 # Baseline: ordinary CNN, point estimates for all weights, dropout as regulariser.
 # Bayesian: every Conv/Dense layer is replaced by its Flipout version
 # (variational inference): each weight is a Normal distribution, the loss is
@@ -982,7 +982,7 @@ def predict_proba(model, X, n_samples=1):
     return np.mean([model.predict(X, batch_size=512, verbose=0) for _ in range(n_samples)], axis=0)
 
 
-# %% 3.6 Hyperparameter search (selection on the VALIDATION subjects only)
+# %% 5.2 Hyperparameter search (selection on the VALIDATION subjects only)
 # One-factor-at-a-time: start from the defaults, change one value at a
 # time, then combine the best value of every factor. 
 # Both models get the same search for the shared (architecture) parameters,
@@ -1074,7 +1074,7 @@ for kind in ["baseline", "bayesian"]:
     print(f"Selected {kind}: {hp_tag(kind, best_hp[kind])}")
 
 
-# %% 3.7 Final models (best configuration, loaded from the cache of the search)
+# %% 5.3 Final models (best configuration, loaded from the cache of the search)
 model_base, hist_base = train_or_load("baseline", best_hp["baseline"])
 model_vi, hist_vi = train_or_load("bayesian", best_hp["bayesian"])
 
@@ -1090,7 +1090,7 @@ plt.tight_layout()
 plt.show()
 
 
-# %% 3.8 Evaluation on the test subjects (only once, with the selected models)
+# %% 5.4 Evaluation on the test subjects (only once, with the selected models)
 T_MC = 50                               # forward passes of the Bayesian CNN
 
 
@@ -1178,8 +1178,13 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 
-## Encoder-only Transformer, trained and evaluated on the same subject split as the CNNs.
-# Results are added to probs / unc / results from 3.8, so all models are compared together.
+# =============================================================================
+# PART 6: Transformer
+# =============================================================================
+
+# %% 6.1 Model: encoder-only Transformer
+# Encoder-only Transformer, trained and evaluated on the same subject split as the CNNs.
+# Results are added to probs / unc / results from 5.4, so all models are compared together.
 #
 # Idea: one 30 s epoch is a "sentence". Every time step of the spectrogram
 # (1 s) is a "word" (token) with 60 freqs x 8 channels = 480 numbers.
@@ -1297,8 +1302,8 @@ def mc_predict(model, X, n_samples, batch_size=512):
     ])
 
 
-# %% 3.10 Small hyperparameter search for the Transformer (validation subjects only)
-# One factor at a time, same idea as 3.6. Selection: macro F1 on the validation set.
+# %% 6.2 Small hyperparameter search for the Transformer (validation subjects only)
+# One factor at a time, same idea as 5.2. Selection: macro F1 on the validation set.
 RUN_TR_SEARCH = True                      # False -> use TR_HPARAMS directly
 TR_SEARCH_SPACE = {
     "lr": [1e-3, 3e-4],
@@ -1339,7 +1344,7 @@ plt.tight_layout()
 plt.show()
 
 
-# %% 3.11 Evaluation on the test subjects (same metrics as 3.8)
+# %% 6.3 Evaluation on the test subjects (same metrics as 5.4)
 p_tr = model_tr.predict(X_test_tok, batch_size=512, verbose=0)           # plain softmax
 p_tr_samples = mc_predict(model_tr, X_test_tok, T_MC)                    # (T, N, K)
 p_tr_mc = p_tr_samples.mean(axis=0)

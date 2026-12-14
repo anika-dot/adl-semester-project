@@ -30,6 +30,11 @@ Results on the 5 held-out test subjects (4,335 epochs):
 
 ![Accuracy after rejecting the most uncertain epochs](Plots/Figure_18.png)
 
+## Related work
+
+- **Agreement between human scorers:** In a meta-analysis of manual sleep scoring, [Lee et al. (2022)](https://doi.org/10.5664/jcsm.9538) report an overall Cohen's κ of 0.76, but only 0.24 for N1. Our models reach 0.76–0.78 and also find N1 the hardest stage. The values come from different datasets, so they give context rather than a direct comparison.
+- **Deep learning for sleep scoring:** DeepSleepNet ([Supratak et al., 2017](https://doi.org/10.1109/TNSRE.2017.2721116)) combines a CNN with an LSTM that learns the transitions between sleep stages. It reaches 82.0–86.2 % accuracy on two other datasets. Our models classify each epoch on its own, so using neighbouring epochs as context is a promising next step.
+
 ## Potential applications
 
 - **Sleep laboratories:** The model scores the night first, and experts review mainly the uncertain epochs.
@@ -40,10 +45,10 @@ Results on the 5 held-out test subjects (4,335 epochs):
 
 The script already calculates an uncertainty value for every test epoch, but it only reports summaries such as averages and plots. This project focused on comparing the models, so it does not yet define which epochs count as "too uncertain" or export them.
 
-This could be added as a new section at the end of the script, after section 3.11. The example uses the Transformer with MC dropout and flags about 20 % of the epochs:
+This could be added as a new section at the end of the script, after section 6.3. The example uses the Transformer with MC dropout and flags about 20 % of the epochs:
 
 ```python
-# %% 3.12 Export: flag uncertain epochs for expert review
+# %% 6.4 Export: flag uncertain epochs for expert review
 REVIEW_SHARE = 0.20
 
 # Threshold: entropy above which the 20 % most uncertain VALIDATION epochs lie
@@ -145,6 +150,10 @@ Selected configurations:
 | `adl_Schmid_Heim_ANPHY-Sleep-Analysis_Presentation.pdf` | Project presentation |
 | `data/` | Created by the script, not in Git: spectrograms, data split and trained models |
 
-## Reference
+## References
 
 Wei, X., Avigdor, T., Ho, A., et al. (2024). ANPHY-Sleep: an Open Sleep Database from Healthy Adults Using High-Density Scalp Electroencephalogram. *Scientific Data*, 11, 896. https://www.nature.com/articles/s41597-024-03722-1
+
+Lee, Y. J., Lee, J. Y., Cho, J. H., & Choi, J. H. (2022). Interrater reliability of sleep stage scoring: a meta-analysis. *Journal of Clinical Sleep Medicine*, 18(1), 193–202. https://link.springer.com/article/10.5664/jcsm.9538
+
+Supratak, A., Dong, H., Wu, C., & Guo, Y. (2017). DeepSleepNet: A Model for Automatic Sleep Stage Scoring Based on Raw Single-Channel EEG. *IEEE Transactions on Neural Systems and Rehabilitation Engineering*, 25(11), 1998–2008. https://ieeexplore.ieee.org/document/7961240
