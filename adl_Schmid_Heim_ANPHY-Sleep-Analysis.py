@@ -1178,3 +1178,223 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 
+## Encoder-only Transformer, trained and evaluated on the same subject split as the CNNs.
+# Results are added to probs / unc / results from 3.8, so all models are compared together.
+#
+# Idea: one 30 s epoch is a "sentence". Every time step of the spectrogram
+# (1 s) is a "word" (token) with 60 freqs x 8 channels = 480 numbers.
+#   (N, 60, 29, 8) -> (N, 29, 480) -> Dense -> d_model -> encoder blocks -> 5 classes
+from tf_keras import layers
+
+
+def to_tokens(X):
+    # (N, freqs, times, channels) -> (N, times, freqs * channels)
+    N, F, T, C = X.shape
+    return X.transpose(0, 2, 1, 3).reshape(N, T, F * C)
+
+
+# new variable names: X_train etc. stay in the CNN shape (N, 60, 29, 8)
+X_train_tok, X_val_tok, X_test_tok = to_tokens(X_train), to_tokens(X_val), to_tokens(X_test)
+N_TOKENS, TOKEN_DIM = X_train_tok.shape[1:]          # (29, 480)
+
+TR_HPARAMS = {
+    "d_model": 64,        # size of every token vector inside the Transformer
+    "num_heads": 4,       # attention heads (d_model must be divisible by num_heads)
+    "num_layers": 2,      # number of stacked encoder blocks
+    "d_ff": 128,          # hidden size of the feed-forward network
+    "dropout": 0.1,
+    "attn_dropout": 0.1,
+    "lr": 1e-3,
+    "batch_size": 128,
+    "weight_decay": 1e-2, 
+}
+MAX_EPOCHS["transformer"] = 100
+PATIENCE["transformer"] = 10
+
+
+class PositionalEmbedding(layers.Layer):
+    # adds a learnable position signal to every token (1st, 2nd, ... second of the epoch)
+    def __init__(self, n_tokens, d_model, **kwargs):
+        super().__init__(**kwargs)
+        self.n_tokens = n_tokens
+        self.pos = layers.Embedding(n_tokens, d_model)
+
+    def call(self, x):
+        return x + self.pos(tf.range(self.n_tokens))
+
+
+def encoder_block(x, d_model, num_heads, d_ff, dropout, attn_dropout=0.1):
+    # same structure as EncoderLayer: attention -> add & norm -> feed-forward -> add & norm
+    attn = layers.MultiHeadAttention(num_heads=num_heads, key_dim=d_model // num_heads,
+                                     dropout=attn_dropout)(x, x)
+    x = layers.LayerNormalization()(x + layers.Dropout(dropout)(attn))
+    ff = layers.Dense(d_ff, activation="relu")(x)   # every token is processed alone
+    ff = layers.Dense(d_model)(ff)
+    return layers.LayerNormalization()(x + layers.Dropout(dropout)(ff))
+
+
+def build_transformer(hp=TR_HPARAMS):
+    inp = layers.Input(shape=(N_TOKENS, TOKEN_DIM))
+    x = layers.Dense(hp["d_model"])(inp)                      # replaces the word embedding
+    x = PositionalEmbedding(N_TOKENS, hp["d_model"])(x)
+    x = layers.Dropout(hp["dropout"])(x)
+    for _ in range(hp["num_layers"]):
+        x = encoder_block(x, hp["d_model"], hp["num_heads"], hp["d_ff"],
+                          hp["dropout"], hp["attn_dropout"])
+    x = layers.GlobalAveragePooling1D()(x)                    # one vector per 30 s epoch
+    out = layers.Dense(N_CLASSES, activation="softmax")(x)
+    model = tf_keras.Model(inp, out)
+    model.compile(loss="categorical_crossentropy",
+                  optimizer=tf_keras.optimizers.AdamW(learning_rate=hp["lr"],
+                                                      weight_decay=hp["weight_decay"]),
+                  metrics=["accuracy"])
+    return model
+
+
+build_transformer().summary()
+
+
+def tr_tag(hp):
+    return (f"transformer_d{hp['d_model']}_h{hp['num_heads']}_L{hp['num_layers']}"
+            f"_ff{hp['d_ff']}_do{hp['dropout']:g}_ad{hp['attn_dropout']:g}"
+            f"_wd{hp['weight_decay']:g}_lr{hp['lr']:g}_bs{hp['batch_size']}")
+
+
+def train_or_load_tr(hp):
+    # Same recipe as train_or_load: early stopping on val loss, weights + history cached
+    name = tr_tag(hp)
+    w_path = os.path.join(MODEL_DIR, f"{name}.weights.h5")
+    h_path = os.path.join(MODEL_DIR, f"{name}.history.json")
+    tf_keras.utils.set_random_seed(22)
+    model = build_transformer(hp)
+    if os.path.exists(w_path):
+        model.load_weights(w_path)
+        with open(h_path) as fh:
+            return model, json.load(fh)
+    print(f"Training {name} ...")
+    h = model.fit(
+        X_train_tok, Y_train, validation_data=(X_val_tok, Y_val),
+        epochs=MAX_EPOCHS["transformer"], batch_size=hp["batch_size"],
+        class_weight=class_weight, verbose=2,
+        callbacks=[tf_keras.callbacks.EarlyStopping(
+            monitor="val_loss", patience=PATIENCE["transformer"], restore_best_weights=True)],
+    )
+    history = {key: [float(v) for v in vals] for key, vals in h.history.items()}
+    model.save_weights(w_path)
+    with open(h_path, "w") as fh:
+        json.dump(history, fh)
+    return model, history
+
+
+def mc_predict(model, X, n_samples, batch_size=512):
+    # MC dropout: dropout stays ON at prediction time (training=True), every pass
+    # drops different units -> n_samples different predictions (T, N, K).
+    # The Transformer has no BatchNorm, so training=True only affects dropout.
+    return np.stack([
+        np.concatenate([model(X[i:i + batch_size], training=True).numpy()
+                        for i in range(0, len(X), batch_size)])
+        for _ in range(n_samples)
+    ])
+
+
+# %% 3.10 Small hyperparameter search for the Transformer (validation subjects only)
+# One factor at a time, same idea as 3.6. Selection: macro F1 on the validation set.
+RUN_TR_SEARCH = True                      # False -> use TR_HPARAMS directly
+TR_SEARCH_SPACE = {
+    "lr": [1e-3, 3e-4],
+    "d_model": [32, 64], # older values were [64, 128]
+    "num_layers": [1, 2], # older values were [2, 4]
+    "dropout": [0.1, 0.3, 0.5], # older values were [0.1, 0.3]
+}
+best_tr_hp = dict(TR_HPARAMS)
+if RUN_TR_SEARCH:
+    tr_configs = [dict(TR_HPARAMS)]
+    for key, values in TR_SEARCH_SPACE.items():
+        for value in values:
+            if value != TR_HPARAMS[key]:
+                tr_configs.append({**TR_HPARAMS, key: value})
+    tr_rows = []
+    for hp in tr_configs:
+        m, hist = train_or_load_tr(hp)
+        pred = m.predict(X_val_tok, batch_size=512, verbose=0).argmax(axis=1)
+        tr_rows.append({"tag": tr_tag(hp), "epochs": len(hist["loss"]),
+                        "val_acc": np.mean(pred == y_val),
+                        "val_macro_f1": f1_score(y_val, pred, average="macro"),
+                        "val_kappa": cohen_kappa_score(y_val, pred)})
+    tr_search = pd.DataFrame(tr_rows)
+    tr_search.to_csv(os.path.join(MODEL_DIR, "hparam_search_transformer.csv"), index=False)
+    print(tr_search.round(3).to_string(index=False))
+    best_tr_hp = tr_configs[int(tr_search["val_macro_f1"].idxmax())]
+print("Selected transformer:", tr_tag(best_tr_hp))
+
+model_tr, hist_tr = train_or_load_tr(best_tr_hp)
+
+plt.figure(figsize=(6, 4))
+plt.plot(hist_tr["loss"], label="train")
+plt.plot(hist_tr["val_loss"], label="validation")
+plt.title("Transformer: loss")
+plt.xlabel("epoch")
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+
+# %% 3.11 Evaluation on the test subjects (same metrics as 3.8)
+p_tr = model_tr.predict(X_test_tok, batch_size=512, verbose=0)           # plain softmax
+p_tr_samples = mc_predict(model_tr, X_test_tok, T_MC)                    # (T, N, K)
+p_tr_mc = p_tr_samples.mean(axis=0)
+epistemic_tr = entropy(p_tr_mc) - entropy(p_tr_samples).mean(axis=0)     # mutual information
+
+probs["Transformer"] = p_tr
+probs["Transformer (MC dropout)"] = p_tr_mc
+unc["Transformer"] = entropy(p_tr)
+unc["Transformer (MC dropout)"] = entropy(p_tr_mc)
+
+for name in ["Transformer", "Transformer (MC dropout)"]:
+    p = probs[name]
+    pred = p.argmax(axis=1)
+    correct = pred == y_test
+    results[name] = pd.Series({
+        "accuracy": np.mean(correct),
+        "macro F1": f1_score(y_test, pred, average="macro"),
+        "Cohen kappa": cohen_kappa_score(y_test, pred),
+        "NLL": np.mean(-np.log(np.clip(p[np.arange(len(y_test)), y_test], 1e-14, 1))),
+        "entropy correct": unc[name][correct].mean(),
+        "entropy wrong": unc[name][~correct].mean(),
+    })
+print(results.round(3))
+
+# Confusion matrices of all models (rows: true stage, normalised per row)
+plt.figure(figsize=(4.5 * len(probs), 4.5))
+for i, (name, p) in enumerate(probs.items()):
+    cm = confusion_matrix(y_test, p.argmax(axis=1), labels=range(N_CLASSES), normalize="true")
+    plt.subplot(1, len(probs), i + 1)
+    plt.imshow(cm, cmap="Blues", vmin=0, vmax=1)
+    for a in range(N_CLASSES):
+        for b in range(N_CLASSES):
+            plt.text(b, a, f"{cm[a, b]:.2f}", ha="center", va="center",
+                     color="white" if cm[a, b] > 0.5 else "black")
+    plt.xticks(range(N_CLASSES), STAGES)
+    plt.yticks(range(N_CLASSES), STAGES)
+    plt.xlabel("predicted")
+    plt.ylabel("true")
+    plt.title(name)
+    plt.grid(False)
+plt.tight_layout()
+plt.show()
+
+# Accuracy when the most uncertain epochs are rejected: all models in one plot
+plt.figure(figsize=(7, 4.5))
+for name, u in unc.items():
+    plt.plot(100 * fractions, 100 * np.array(accuracy_rejection(probs[name], u, y_test)),
+             marker="o", label=name)
+plt.plot(100 * fractions, 100 * np.array(accuracy_rejection(p_vi, epistemic_vi, y_test)),
+         marker="o", linestyle="--", label="Bayesian CNN (epistemic)")
+plt.plot(100 * fractions, 100 * np.array(accuracy_rejection(p_tr_mc, epistemic_tr, y_test)),
+         marker="o", linestyle="--", label="Transformer MC dropout (epistemic)")
+plt.xlabel("rejected most uncertain epochs [%]")
+plt.ylabel("accuracy on remaining epochs [%]")
+plt.title("Accuracy vs. rejection")
+plt.legend()
+plt.tight_layout()
+plt.show()
